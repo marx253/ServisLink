@@ -1,0 +1,2652 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#F4F8FD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>ServisLink · 车厂铃</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-title" content="车厂铃">
+
+<style>
+:root{
+  --bg:#F4F8FD;
+  --bg-soft:#EAF3FC;
+  --card:#FFFFFF;
+  --ink:#0B1F4B;
+  --ink-2:#173568;
+  --muted:#617696;
+  --line:#DCE8F5;
+  --line-strong:#C8DBEF;
+  --cyan:#00A8FF;
+  --cyan-2:#0086E0;
+  --blue-grad:linear-gradient(135deg,#00B8FF 0%,#007CE0 100%);
+  --navy-grad:linear-gradient(135deg,#14356B 0%,#0B1F4B 100%);
+  --bell:#FFB800;
+  --bell-soft:#FFF4D1;
+  --bell-ink:#B45309;
+  --danger:#FF4D38;
+  --danger-soft:#FFE8E4;
+  --ok-soft:#E8F6EE;
+  --ok:#0E9F6E;
+  --wa:#1FBF5B;
+
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+  --sar:env(safe-area-inset-right,0px);
+
+  --shadow:0 8px 24px rgba(11,31,75,.07);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+  overscroll-behavior:none;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font-family:inherit;}
+.app{
+  display:flex;flex-direction:column;
+  height:100vh;
+  padding-left:var(--sal);
+  padding-right:var(--sar);
+  background:
+    radial-gradient(circle at 85% -10%, rgba(0,168,255,.12), transparent 38%),
+    radial-gradient(circle at -10% 15%, rgba(255,184,0,.10), transparent 30%),
+    var(--bg);
+}
+@supports(height:100dvh){ .app{height:100dvh;} }
+
+/* Header */
+.app-header{
+  flex-shrink:0;
+  padding:max(calc(var(--sat) + 10px), 46px) 18px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+}
+.brand-wrap{display:flex;align-items:center;gap:10px;min-width:0;}
+.logo-box{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:var(--navy-grad);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 14px rgba(11,31,75,.22);
+}
+.logo-box svg{width:28px;height:28px;}
+.brand-text{min-width:0;}
+.brand-line{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;}
+.brand-text h1{
+  margin:0;font-size:20px;line-height:1.1;font-weight:900;letter-spacing:-.03em;color:var(--ink);
+}
+.brand-cn{
+  font-size:12px;font-weight:800;color:var(--cyan-2);
+  background:rgba(0,168,255,.10);
+  border:1px solid rgba(0,168,255,.22);
+  padding:2px 7px;border-radius:999px;white-space:nowrap;
+}
+.brand-sub{
+  font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.lang-btn{
+  border:1px solid var(--line-strong);background:var(--card);
+  border-radius:999px;padding:8px 13px;font-size:12px;font-weight:800;
+  color:var(--ink);cursor:pointer;letter-spacing:.02em;flex-shrink:0;
+  box-shadow:0 3px 10px rgba(11,31,75,.06);
+}
+.lang-btn:active{transform:scale(.96);}
+
+/* Main */
+.main{
+  flex:1;overflow-y:auto;overscroll-behavior:contain;
+  padding:0 18px 18px;
+  scrollbar-width:none;
+}
+.main::-webkit-scrollbar{display:none;}
+
+/* Search */
+.search{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1.5px solid var(--line-strong);
+  border-radius:20px;padding:14px 15px;margin-bottom:16px;
+  box-shadow:var(--shadow);
+  transition:border-color .16s ease, box-shadow .16s ease;
+  cursor:text;
+}
+.search:focus-within{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 4px rgba(0,168,255,.12), var(--shadow);
+}
+.search svg{
+  width:20px;height:20px;flex-shrink:0;color:var(--cyan-2);
+}
+.search input{
+  border:0;outline:0;background:transparent;flex:1;min-width:0;
+  font-size:17px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+}
+.search input::placeholder{
+  font-family:inherit;letter-spacing:0;text-transform:none;
+  font-weight:500;font-size:15px;color:#93A5BE;
+}
+.clear-btn{
+  border:0;background:var(--bg-soft);color:var(--muted);
+  width:28px;height:28px;border-radius:50%;
+  display:none;align-items:center;justify-content:center;
+  cursor:pointer;font-size:15px;font-weight:800;flex-shrink:0;
+}
+.clear-btn.show{display:flex;}
+
+/* Hero */
+.hero{
+  background:var(--navy-grad);
+  color:#fff;border-radius:24px;padding:18px 20px;
+  margin-bottom:18px;position:relative;overflow:hidden;
+  box-shadow:0 12px 26px rgba(11,31,75,.20);
+}
+.hero::after{
+  content:"";position:absolute;right:-28px;top:-28px;
+  width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,184,0,.42),transparent 70%);
+  pointer-events:none;
+}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.hero-label{
+  font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(255,255,255,.68);
+  display:flex;align-items:center;gap:6px;
+}
+.bell-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--bell);
+  box-shadow:0 0 0 4px rgba(255,184,0,.22);
+}
+.hero-plate{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:28px;font-weight:900;letter-spacing:.03em;margin:9px 0 4px;
+  background:#fff;color:var(--ink);
+  display:inline-block;padding:4px 10px;border-radius:10px;
+}
+.hero-sub{font-size:13px;font-weight:600;color:rgba(255,255,255,.82);margin-top:4px;}
+.hero-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.hero-btn{
+  border:0;border-radius:12px;padding:9px 13px;font-size:12px;font-weight:800;
+  cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+}
+.hero-btn svg{width:14px;height:14px;fill:currentColor;flex-shrink:0;}
+.hero-btn.cyan{background:var(--cyan);color:#fff;}
+.hero-btn.yellow{background:var(--bell);color:var(--ink);}
+.hero-btn:active{transform:scale(.96);}
+
+/* Section */
+.sec-head{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:4px 2px 10px;
+}
+.sec-title{
+  font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--muted);margin:0;
+}
+.add-mini{
+  border:0;background:rgba(0,168,255,.12);color:var(--cyan-2);
+  border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;
+  cursor:pointer;
+}
+.add-mini:active{transform:scale(.96);}
+
+/* Vehicle Card */
+.vcard{
+  display:flex;align-items:center;gap:12px;
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:20px;padding:14px 14px;margin-bottom:10px;
+  box-shadow:var(--shadow);cursor:pointer;
+  transition:transform .14s ease,border-color .14s ease;
+}
+.vcard:active{transform:scale(.986);border-color:var(--cyan);}
+.plate{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-weight:900;font-size:14px;letter-spacing:.05em;
+  background:var(--ink);color:#fff;
+  padding:7px 10px;border-radius:9px;white-space:nowrap;flex-shrink:0;
+  border-bottom:2px solid var(--cyan);
+}
+.vmeta{flex:1;min-width:0;}
+.vmeta .model{
+  font-size:14px;font-weight:800;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.vmeta .sub{
+  font-size:12px;color:var(--muted);margin-top:2px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.pill{
+  font-size:11px;font-weight:800;padding:5px 9px;border-radius:999px;
+  white-space:nowrap;flex-shrink:0;letter-spacing:.02em;
+}
+.pill.over{background:var(--danger);color:#fff;}
+.pill.due{background:var(--bell);color:var(--ink);}
+.pill.ok{background:var(--bg-soft);color:var(--muted);}
+
+/* Reminder Card */
+.rem{
+  display:flex;align-items:center;gap:11px;
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:18px;padding:13px 13px;margin-bottom:10px;
+  box-shadow:0 4px 14px rgba(11,31,75,.045);
+}
+.rem-icon{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--bg-soft);font-size:17px;
+}
+.rem-icon.alert{background:var(--bell-soft);}
+.rem-icon.late{background:var(--danger-soft);}
+.rem-body{flex:1;min-width:0;cursor:pointer;}
+.rem-type{
+  font-size:13px;font-weight:800;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.rem-date{font-size:11px;color:var(--muted);margin-top:3px;font-weight:600;}
+.edit-hint{opacity:.55;margin-left:4px;font-weight:800;}
+.rem-actions{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.wa-btn{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--blue-grad);color:#fff;border:0;border-radius:11px;
+  padding:8px 10px;font-size:11px;font-weight:800;
+  cursor:pointer;text-decoration:none;white-space:nowrap;
+  box-shadow:0 4px 10px rgba(0,140,230,.25);
+}
+.wa-btn:active{transform:scale(.94);}
+.wa-btn svg{width:14px;height:14px;fill:currentColor;flex-shrink:0;}
+.done-btn{
+  border:1px solid var(--line-strong);background:var(--card);
+  color:var(--muted);border-radius:11px;padding:8px 9px;
+  font-size:11px;font-weight:800;cursor:pointer;
+}
+.done-btn:active{transform:scale(.94);}
+
+/* Filters */
+.filters{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;
+  scrollbar-width:none;
+}
+.filters::-webkit-scrollbar{display:none;}
+.filter-chip{
+  border:1.5px solid var(--line-strong);background:var(--card);color:var(--muted);
+  border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;
+  white-space:nowrap;cursor:pointer;
+}
+.filter-chip.on{background:var(--ink);color:#fff;border-color:var(--ink);}
+
+/* Empty */
+.empty{
+  text-align:center;padding:36px 18px;color:var(--muted);
+  font-size:13px;font-weight:600;
+  background:var(--card);border:1.5px dashed var(--line-strong);
+  border-radius:20px;
+}
+
+/* Dashboard */
+.dash-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;
+}
+.stat{
+  position:relative;text-align:left;
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:16px;padding:11px 10px;cursor:pointer;
+  box-shadow:0 4px 14px rgba(11,31,75,.04);
+  transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease;
+}
+.stat:active{transform:scale(.97);}
+.stat.active{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 3px rgba(0,168,255,.12);
+}
+.stat .num{
+  font-size:22px;font-weight:900;line-height:1;color:var(--ink);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.stat .lbl{
+  font-size:10px;font-weight:800;color:var(--muted);margin-top:4px;
+  letter-spacing:.02em;
+}
+.stat.over .num{color:var(--danger);}
+.stat.today .num{color:var(--bell-ink);}
+.stat.done .num{color:var(--ok);}
+.stat-tag{
+  position:absolute;right:8px;top:8px;
+  width:7px;height:7px;border-radius:50%;background:var(--bell);
+}
+.stat.over .stat-tag{background:var(--danger);}
+.stat.done .stat-tag{background:var(--ok);}
+
+.cal-card{
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:20px;padding:13px 12px 12px;margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.cal-head{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;gap:8px;
+}
+.cal-month{
+  font-size:15px;font-weight:900;color:var(--ink);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.cal-nav{display:flex;align-items:center;gap:6px;}
+.cal-arrow{
+  border:1px solid var(--line-strong);background:var(--bg-soft);
+  width:30px;height:30px;border-radius:10px;cursor:pointer;
+  color:var(--ink);font-size:16px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;
+}
+.cal-arrow:active{transform:scale(.94);}
+.cal-today-btn{
+  border:1px solid var(--line-strong);background:var(--card);
+  border-radius:10px;padding:6px 9px;font-size:11px;font-weight:800;
+  color:var(--cyan-2);cursor:pointer;
+}
+.cal-today-btn:active{transform:scale(.95);}
+
+.cal-grid{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:4px;
+}
+.cal-dow{
+  text-align:center;font-size:10px;font-weight:800;
+  color:var(--muted);padding:4px 0 3px;
+}
+.cal-cell{
+  position:relative;border:1.5px solid transparent;
+  background:var(--bg);border-radius:10px;height:40px;
+  padding:4px 2px 2px;cursor:pointer;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;
+  font-size:12px;font-weight:800;
+}
+.cal-cell:active{transform:scale(.96);}
+.cal-cell.out{opacity:.32;}
+.cal-cell.today{
+  border-color:var(--bell);background:var(--bell-soft);
+}
+.cal-cell.selected{
+  background:var(--ink);color:#fff;border-color:var(--ink);
+}
+.cal-cell.selected.today{border-color:var(--bell);}
+.cal-badge{
+  margin-top:2px;font-size:9px;line-height:1;padding:2px 4px;
+  border-radius:99px;background:var(--cyan);color:#fff;font-weight:800;
+  min-width:14px;text-align:center;
+}
+.cal-badge.over{background:var(--danger);}
+.cal-badge.due{background:var(--bell);color:var(--ink);}
+.cal-cell.selected .cal-badge{background:#fff;color:var(--ink);}
+
+.dash-list-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin:14px 2px 8px;flex-wrap:wrap;
+}
+.dash-filter-title{
+  font-size:13px;font-weight:900;color:var(--ink);
+}
+.range-chips{display:flex;gap:5px;flex-wrap:wrap;}
+.range-chip{
+  border:1.5px solid var(--line-strong);background:var(--card);
+  color:var(--muted);border-radius:999px;padding:5px 9px;
+  font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;
+}
+.range-chip.on{background:var(--cyan);border-color:var(--cyan);color:#fff;}
+.back-day-btn{
+  border:0;background:var(--bg-soft);color:var(--cyan-2);
+  border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;
+  cursor:pointer;
+}
+
+.task-card{
+  display:flex;align-items:center;gap:10px;
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:16px;padding:10px 11px;margin-bottom:8px;
+  box-shadow:0 3px 10px rgba(11,31,75,.035);
+}
+.task-main{flex:1;min-width:0;cursor:pointer;}
+.task-title{
+  font-size:13px;font-weight:800;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.task-sub{
+  font-size:11px;color:var(--muted);margin-top:2px;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.task-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.icon-action{
+  border:1px solid var(--line-strong);background:var(--card);
+  color:var(--ink);border-radius:10px;padding:7px 8px;
+  font-size:12px;font-weight:800;cursor:pointer;
+}
+.icon-action:active{transform:scale(.94);}
+
+/* Tabbar */
+.tabbar{
+  flex-shrink:0;display:flex;justify-content:space-around;gap:2px;
+  padding:8px 6px max(calc(var(--sab) + 10px), 24px);
+  background:rgba(244,248,253,.94);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+}
+.tab{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;
+  border:0;background:transparent;padding:5px 0;cursor:pointer;
+  color:#8EA2BC;font-size:10px;font-weight:800;letter-spacing:.02em;
+  transition:color .14s ease;min-width:0;
+}
+.tab.active{color:var(--ink);}
+.tab .tab-ico{
+  width:34px;height:28px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  transition:background .14s ease;
+}
+.tab.active .tab-ico{background:rgba(0,168,255,.14);color:var(--cyan-2);}
+.tab svg{width:20px;height:20px;}
+.tab span:last-child{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Overlay & Sheet */
+.overlay{
+  position:fixed;inset:0;background:rgba(11,31,75,.45);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:40;
+}
+.overlay.show{opacity:1;pointer-events:auto;}
+
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:var(--bg);border-radius:28px 28px 0 0;
+  padding:10px 18px max(calc(var(--sab) + 20px), 28px);
+  max-height:calc(100dvh - max(var(--sat), 42px) - 16px);
+  overflow-y:auto;scrollbar-width:none;
+  transform:translateY(102%);
+  transition:transform .3s cubic-bezier(.32,.72,0,1);
+  box-shadow:0 -12px 44px rgba(11,31,75,.20);
+}
+.sheet::-webkit-scrollbar{display:none;}
+.sheet.show{transform:translateY(0);}
+.grabber{
+  width:40px;height:4px;border-radius:99px;background:#C6D8EB;
+  margin:0 auto 14px;
+}
+.sheet-top{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  margin-bottom:16px;
+}
+.sheet-plate{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:28px;font-weight:900;letter-spacing:.02em;
+  background:var(--ink);color:#fff;padding:5px 11px;border-radius:10px;
+  display:inline-block;border-bottom:3px solid var(--cyan);
+}
+.sheet-model{font-size:14px;color:var(--muted);font-weight:700;margin-top:8px;}
+.icon-btn{
+  border:1px solid var(--line-strong);background:var(--card);
+  width:36px;height:36px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:18px;cursor:pointer;flex-shrink:0;
+}
+.icon-btn:active{transform:scale(.94);}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:18px;}
+.cell{
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:16px;padding:11px 12px;
+}
+.cell.full{grid-column:1/-1;}
+.cell .k{
+  font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);
+}
+.cell .v{
+  font-size:14px;font-weight:800;margin-top:4px;color:var(--ink);
+  word-break:break-word;
+}
+
+/* Form */
+.form-group{margin-bottom:14px;}
+.form-label{
+  display:block;font-size:12px;font-weight:800;color:var(--ink-2);
+  margin-bottom:6px;
+}
+.form-label .req{color:var(--danger);}
+.input,.select{
+  width:100%;border:1.5px solid var(--line-strong);background:var(--card);
+  border-radius:14px;padding:12px 13px;font-size:15px;font-weight:700;
+  color:var(--ink);outline:none;
+}
+.input:focus,.select:focus{
+  border-color:var(--cyan);
+  box-shadow:0 0 0 4px rgba(0,168,255,.12);
+}
+.input.plate-input{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.06em;
+}
+.help{font-size:11px;color:var(--muted);margin-top:5px;font-weight:600;}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.lead-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px;}
+.lead-chip{
+  border:1.5px solid var(--line-strong);background:var(--card);
+  border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;
+  color:var(--muted);cursor:pointer;
+}
+.lead-chip.on{background:var(--cyan);border-color:var(--cyan);color:#fff;}
+.btn{
+  border:0;background:var(--navy-grad);color:#fff;border-radius:14px;
+  padding:13px 18px;font-size:14px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 18px rgba(11,31,75,.18);
+}
+.btn:active{transform:scale(.97);}
+.btn.cyan{background:var(--blue-grad);box-shadow:0 8px 18px rgba(0,140,230,.24);}
+.btn.ghost{
+  background:var(--bg-soft);color:var(--ink);box-shadow:none;
+  border:1.5px solid var(--line-strong);
+}
+.btn.danger-ghost{
+  background:var(--danger-soft);color:var(--danger);box-shadow:none;
+  border:1.5px solid rgba(255,77,56,.22);
+}
+.btn-row{display:flex;gap:9px;margin-top:16px;}
+.btn-row .btn{flex:1;}
+
+/* Settings */
+.set-item{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:18px;padding:14px 15px;margin-bottom:10px;
+  box-shadow:0 4px 14px rgba(11,31,75,.04);
+}
+.set-label{font-size:14px;font-weight:800;color:var(--ink);}
+.set-desc{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600;}
+.seg{display:flex;background:var(--bg-soft);border-radius:12px;padding:3px;gap:2px;flex-shrink:0;}
+.seg button{
+  border:0;background:transparent;border-radius:9px;padding:7px 12px;
+  font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;
+}
+.seg button.on{background:var(--ink);color:#fff;}
+.small-btn{
+  border:0;background:var(--blue-grad);color:#fff;border-radius:11px;
+  padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer;
+  white-space:nowrap;flex-shrink:0;
+}
+.small-btn.ghost{
+  background:var(--bg-soft);color:var(--ink);border:1.5px solid var(--line-strong);
+}
+.small-btn:active{transform:scale(.96);}
+.brand-card{
+  background:var(--navy-grad);color:#fff;border-radius:22px;padding:18px;
+  margin-bottom:16px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 12px 26px rgba(11,31,75,.18);
+}
+.brand-card .logo-box{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.12);}
+.brand-card h2{margin:0;font-size:18px;font-weight:900;}
+.brand-card p{margin:3px 0 0;font-size:12px;color:rgba(255,255,255,.72);font-weight:600;}
+
+.toast{
+  position:fixed;left:50%;bottom:max(calc(var(--sab) + 86px), 96px);
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;
+  font-size:12px;font-weight:800;opacity:0;pointer-events:none;
+  transition:all .22s ease;z-index:80;white-space:nowrap;
+  box-shadow:0 8px 24px rgba(11,31,75,.28);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="app-header" id="header"></header>
+  <main class="main" id="main"></main>
+  <nav class="tabbar" id="tabbar"></nav>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   ServisLink · 车厂铃
+   ========================================================= */
+
+const STORAGE_KEY = 'servislink_chechang_ling_v1';
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function toDateStr(d){
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+}
+function addDays(n){
+  const d = new Date(); d.setDate(d.getDate() + n);
+  return toDateStr(d);
+}
+function addDaysToDateStr(dateStr, n){
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + n);
+  return toDateStr(d);
+}
+function addMonths(dateStr, months){
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setMonth(d.getMonth() + months);
+  return toDateStr(d);
+}
+function addYears(dateStr, years){
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setFullYear(d.getFullYear() + years);
+  return toDateStr(d);
+}
+function daysUntil(dateStr, timeStr){
+  const now = new Date();
+  const target = new Date(dateStr + 'T' + (timeStr || '09:00') + ':00');
+  const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const b = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+  return Math.round((b - a) / 86400000);
+}
+function uid(prefix){
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,6);
+}
+const normPlate = p => String(p || '').replace(/\s+/g, '').toUpperCase();
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => (
+  {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+));
+function formatDateTime(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return String(iso);
+  return toDateStr(d) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+/* 默认演示数据：车牌无空格 */
+function seedData(){
+  return {
+    vehicles: [
+      {
+        plate: 'VBU8821',
+        model: 'Perodua Myvi 1.5',
+        vin: 'PM2BA3B00KX123456',
+        mileage: 48200,
+        tire: '185/55 R15',
+        battery: 'NS40',
+        phone: '60123456789',
+        address: '12, Jalan Melati, 47500 Subang Jaya',
+        reminders: [
+          { id: uid('r'), type: 'service',   date: addDays(3),  time: '09:00', leadDays: [7,1,0], repeat: '6m', repeatValue:null, repeatUnit:null, done: false },
+          { id: uid('r'), type: 'insurance', date: addDays(24), time: '09:00', leadDays: [30,7,1], repeat: '1y', repeatValue:null, repeatUnit:null, done: false }
+        ]
+      },
+      {
+        plate: 'WXY4410',
+        model: 'Honda City 1.5',
+        vin: 'JHMGX6650KX001122',
+        mileage: 92100,
+        tire: '195/55 R16',
+        battery: 'DIN55',
+        phone: '60198765432',
+        address: '8, Jalan Angsana, 81300 Skudai',
+        reminders: [
+          { id: uid('r'), type: 'service',    date: addDays(-5), time: '09:00', leadDays: [7,1,0], repeat: '6m', repeatValue:null, repeatUnit:null, done: false },
+          { id: uid('r'), type: 'inspection', date: addDays(60), time: '09:00', leadDays: [14,7], repeat: '1y', repeatValue:null, repeatUnit:null, done: false }
+        ]
+      },
+      {
+        plate: 'JHT1234',
+        model: 'Toyota Hilux 2.4',
+        vin: 'MR0HZ8CD800123456',
+        mileage: 158300,
+        tire: '265/65 R17',
+        battery: 'DIN80',
+        phone: '60122223333',
+        address: 'Lot 5, Jalan Industri, 86000 Kluang',
+        reminders: [
+          { id: uid('r'), type: 'tyre',    date: addDays(12), time: '09:00', leadDays: [7,1], repeat: '2y', repeatValue:null, repeatUnit:null, done: false },
+          { id: uid('r'), type: 'battery', date: addDays(45), time: '09:00', leadDays: [14,7], repeat: '2y', repeatValue:null, repeatUnit:null, done: false }
+        ]
+      }
+    ]
+  };
+}
+
+let store = loadStore();
+
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && Array.isArray(parsed.vehicles)){
+        parsed.vehicles.forEach(v => {
+          if(v.plate) v.plate = normPlate(v.plate);
+          (v.reminders || []).forEach(r => {
+            if(r.done && !r.completedAt){
+              r.completedAt = r.date ? (r.date + 'T09:00:00') : new Date().toISOString();
+            }
+          });
+        });
+        return parsed;
+      }
+    }
+  }catch(e){}
+  const seeded = seedData();
+  saveStore(seeded);
+  return seeded;
+}
+function saveStore(data){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(data || store)); }catch(e){}
+}
+
+/* 状态 */
+const todayInit = toDateStr(new Date());
+const S = {
+  lang: localStorage.getItem('servislink.lang') || 'zh',
+  tab: 'home',
+  query: '',
+  filter: 'all',
+  openPlate: null,
+  calYear: new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  calSelectedDate: todayInit,
+  dashFilter: { type:'date' },
+  completedRange: 30
+};
+
+/* 文案 */
+const T = {
+  zh:{
+    brand:'ServisLink',
+    brandCn:'车厂铃',
+    brandSub:'维修厂保养提醒',
+    search:'搜索',
+    vehicles:'车辆',
+    reminders:'提醒',
+    settings:'设置',
+    dashboard:'看板',
+    placeholder:'输入车牌片段，如 VBU8821',
+    nextDue:'最近到期',
+    addVehicle:'+ 添加车辆',
+    editVehicle:'编辑车辆',
+    edit:'编辑',
+    addReminder:'+ 添加提醒',
+    editReminder:'编辑提醒',
+    today:'今天',
+    over:'已逾期',
+    daysLater:'天后',
+    dueSoon:'即将到期',
+    noMatch:'没有匹配的车辆',
+    empty:'还没有车辆，点击右上角添加',
+    noReminders:'暂无提醒',
+    service:'保养',
+    insurance:'保险',
+    inspection:'年检',
+    tyre:'轮胎',
+    battery:'电池',
+    custom:'自定义',
+    mileage:'里程',
+    tire:'轮胎尺寸',
+    batterySize:'电池规格',
+    phone:'电话',
+    address:'住家地址（接送）',
+    vin:'VIN',
+    sendWA:'WhatsApp',
+    markDone:'完成',
+    reminderTitle:'提醒事项',
+    all:'全部',
+    overdue:'已逾期',
+    within7:'7天内',
+    within15:'15天内',
+    within30:'30天内',
+    todayDue:'今日到期',
+    completed:'已完成',
+    completedTasks:'已完成任务',
+    selectedDay:'当日任务',
+    noTaskThisDay:'这天没有任务',
+    completedOn:'完成于',
+    originalDate:'原定日期',
+    recent7:'近7天',
+    recent30:'近30天',
+    recent90:'近90天',
+    noCompleted:'这段时间没有已完成任务',
+    backToToday:'返回今日',
+    addToCalendar:'加入日历',
+    icsExported:'日历文件已生成',
+    calToday:'今天',
+    langLabel:'界面语言',
+    langDesc:'影响按钮与 WhatsApp 预填文案',
+    notifLabel:'通知权限',
+    notifDesc:'允许车厂铃发送保养提醒通知',
+    notifEnable:'开启通知',
+    notifEnabled:'已开启',
+    notifDenied:'已被拒绝，请到浏览器设置开启',
+    testReminder:'5 秒后测试提醒',
+    testDesc:'用来在手机确认通知和权限是否正常',
+    exportLabel:'导出 CSV',
+    exportDesc:'备份所有客户、车辆与提醒',
+    exportBtn:'导出',
+    importLabel:'导入 CSV',
+    importDesc:'从备份 CSV 恢复车辆与提醒',
+    importBtn:'导入',
+    contactsLabel:'从手机通讯录导入',
+    contactsDesc:'选择联系人补全车主电话（需浏览器支持）',
+    contactsBtn:'选联系人',
+    resetLabel:'恢复演示数据',
+    resetDesc:'清空当前本地数据并重置示例',
+    resetBtn:'重置',
+    save:'保存',
+    cancel:'取消',
+    delete:'删除',
+    close:'关闭',
+    plateLabel:'车牌（必填）',
+    plateHelp:'自动去空格并转大写，作为唯一识别',
+    modelLabel:'车款 / 车型',
+    vinLabel:'VIN（选填）',
+    mileageLabel:'当前里程 (km)',
+    tireLabel:'轮胎尺寸（选填）',
+    batteryLabel:'电池尺寸（选填）',
+    phoneLabel:'车主电话（WhatsApp）',
+    phoneHelp:'格式如 0123456789 或 60123456789',
+    addressLabel:'住家地址（送客户回家用）',
+    reminderType:'提醒类型',
+    reminderDate:'日期',
+    reminderTime:'时间',
+    repeatLabel:'重复周期',
+    repeatNone:'不重复',
+    repeat3m:'每 3 个月',
+    repeat6m:'每 6 个月',
+    repeat1y:'每年',
+    repeat2y:'每 2 年',
+    repeatCustom:'自定义',
+    repeatCustomHelp:'例如：每 18 个月',
+    unitD:'天',
+    unitW:'周',
+    unitM:'个月',
+    unitY:'年',
+    leadLabel:'提前提醒（可多选）',
+    customLead:'自定义天数',
+    customLeadPlaceholder:'如 10',
+    customTypePlaceholder:'自定义提醒名称',
+    lead7:'提前7天',
+    lead3:'提前3天',
+    lead1:'提前1天',
+    lead0:'当天',
+    plateExists:'这个车牌已经存在',
+    plateRequired:'请填写车牌',
+    dateRequired:'请选择日期',
+    saved:'已保存',
+    deleted:'已删除',
+    reminderDone:'已完成',
+    nextRepeatCreated:'已生成下一次提醒',
+    exported:'CSV 已导出',
+    imported:'CSV 已导入',
+    importedCount:'条车辆记录',
+    contactsUnsupported:'当前浏览器不支持直接读取通讯录，可先用 CSV 导入',
+    contactsPicked:'已填入联系人',
+    testScheduled:'已安排 5 秒后提醒',
+    testTitle:'车厂铃测试提醒',
+    testBody:'通知权限正常，保养提醒可以准时出现。',
+    notifTitle:'保养提醒',
+    notifBody:'车辆 {plate} 的 {type} 提醒已到提前期。',
+    waMsgService:'您好！您的 {plate} 已到保养时间，建议安排回厂。回复此信息即可预约 🙂',
+    waMsgInsurance:'您好！您的 {plate} 保险即将到期，我们可以帮您代办续保。回复即可安排。',
+    waMsgInspection:'您好！您的 {plate} 年检即将到期，到店可代办。回复即可预约。',
+    waMsgTyre:'您好！您的 {plate} 轮胎建议检查或更换，回复即可预约。',
+    waMsgBattery:'您好！您的 {plate} 电池建议检查，回复即可预约。',
+    waMsgCustom:'您好！您的 {plate} 有保养提醒：{label}。回复即可安排。',
+    confirmDelete:'确定要删除这辆车及其所有提醒吗？',
+    confirmReset:'确定恢复演示数据？当前本地资料会被覆盖。',
+    weekDays:'一二三四五六日',
+    weekDaysEn:'MTWTFSS'
+  },
+  en:{
+    brand:'ServisLink',
+    brandCn:'Workshop Bell',
+    brandSub:'Workshop Service Reminder',
+    search:'Search',
+    vehicles:'Vehicles',
+    reminders:'Reminders',
+    settings:'Settings',
+    dashboard:'Dashboard',
+    placeholder:'Type plate, e.g. VBU8821',
+    nextDue:'Next due',
+    addVehicle:'+ Add vehicle',
+    editVehicle:'Edit vehicle',
+    edit:'Edit',
+    addReminder:'+ Add reminder',
+    editReminder:'Edit reminder',
+    today:'Today',
+    over:'Overdue',
+    daysLater:'d',
+    dueSoon:'Due soon',
+    noMatch:'No matching vehicle',
+    empty:'No vehicles yet. Tap + to add.',
+    noReminders:'No reminders',
+    service:'Service',
+    insurance:'Insurance',
+    inspection:'Inspection',
+    tyre:'Tyre',
+    battery:'Battery',
+    custom:'Custom',
+    mileage:'Mileage',
+    tire:'Tyre size',
+    batterySize:'Battery',
+    phone:'Phone',
+    address:'Home address (pickup)',
+    vin:'VIN',
+    sendWA:'WhatsApp',
+    markDone:'Done',
+    reminderTitle:'Reminders',
+    all:'All',
+    overdue:'Overdue',
+    within7:'7 days',
+    within15:'15 days',
+    within30:'30 days',
+    todayDue:'Due today',
+    completed:'Completed',
+    completedTasks:'Completed tasks',
+    selectedDay:'Tasks on day',
+    noTaskThisDay:'No tasks on this day',
+    completedOn:'Completed',
+    originalDate:'Original date',
+    recent7:'Last 7d',
+    recent30:'Last 30d',
+    recent90:'Last 90d',
+    noCompleted:'No completed tasks in this period',
+    backToToday:'Back to today',
+    addToCalendar:'Add to calendar',
+    icsExported:'Calendar file created',
+    calToday:'Today',
+    langLabel:'Language',
+    langDesc:'Affects UI and WhatsApp template text',
+    notifLabel:'Notifications',
+    notifDesc:'Allow Workshop Bell to send reminder alerts',
+    notifEnable:'Enable',
+    notifEnabled:'Enabled',
+    notifDenied:'Denied — enable in browser settings',
+    testReminder:'Test alert in 5s',
+    testDesc:'Verify permission and alert behaviour on phone',
+    exportLabel:'Export CSV',
+    exportDesc:'Back up customers, vehicles and reminders',
+    exportBtn:'Export',
+    importLabel:'Import CSV',
+    importDesc:'Restore vehicles and reminders from backup',
+    importBtn:'Import',
+    contactsLabel:'Import from phone contacts',
+    contactsDesc:'Pick a contact to fill owner phone (if supported)',
+    contactsBtn:'Contacts',
+    resetLabel:'Reset demo data',
+    resetDesc:'Clear local data and reload sample records',
+    resetBtn:'Reset',
+    save:'Save',
+    cancel:'Cancel',
+    delete:'Delete',
+    close:'Close',
+    plateLabel:'Plate number (required)',
+    plateHelp:'Spaces removed & uppercased as unique key',
+    modelLabel:'Model',
+    vinLabel:'VIN (optional)',
+    mileageLabel:'Mileage (km)',
+    tireLabel:'Tyre size (optional)',
+    batteryLabel:'Battery size (optional)',
+    phoneLabel:'Owner phone (WhatsApp)',
+    phoneHelp:'e.g. 0123456789 or 60123456789',
+    addressLabel:'Home address (for drop-off)',
+    reminderType:'Reminder type',
+    reminderDate:'Date',
+    reminderTime:'Time',
+    repeatLabel:'Repeat',
+    repeatNone:'No repeat',
+    repeat3m:'Every 3 months',
+    repeat6m:'Every 6 months',
+    repeat1y:'Every year',
+    repeat2y:'Every 2 years',
+    repeatCustom:'Custom',
+    repeatCustomHelp:'e.g. every 18 months',
+    unitD:'day(s)',
+    unitW:'week(s)',
+    unitM:'month(s)',
+    unitY:'year(s)',
+    leadLabel:'Remind in advance (multi-select)',
+    customLead:'Custom days',
+    customLeadPlaceholder:'e.g. 10',
+    customTypePlaceholder:'Custom reminder name',
+    lead7:'7 days',
+    lead3:'3 days',
+    lead1:'1 day',
+    lead0:'Same day',
+    plateExists:'Plate already exists',
+    plateRequired:'Plate is required',
+    dateRequired:'Please select a date',
+    saved:'Saved',
+    deleted:'Deleted',
+    reminderDone:'Completed',
+    nextRepeatCreated:'Next repeat created',
+    exported:'CSV exported',
+    imported:'CSV imported',
+    importedCount:'vehicle record(s)',
+    contactsUnsupported:'Contact picker not supported here; use CSV import instead',
+    contactsPicked:'Contact picked',
+    testScheduled:'Test alert scheduled in 5 seconds',
+    testTitle:'Workshop Bell test alert',
+    testBody:'Notification permission works. Service reminders are ready.',
+    notifTitle:'Service reminder',
+    notifBody:'{plate} {type} reminder is due soon.',
+    waMsgService:'Hi! Your {plate} is due for service. Reply to book a slot 🙂',
+    waMsgInsurance:'Hi! Your {plate} insurance is expiring soon. We can renew it for you — reply to arrange.',
+    waMsgInspection:'Hi! Your {plate} inspection is due soon. Reply to book.',
+    waMsgTyre:'Hi! Your {plate} tyres are due for a check/replacement. Reply to book.',
+    waMsgBattery:'Hi! Your {plate} battery is due for a check. Reply to book.',
+    waMsgCustom:'Hi! Reminder for {plate}: {label}. Reply to arrange.',
+    confirmDelete:'Delete this vehicle and all its reminders?',
+    confirmReset:'Reset to demo data? Current local data will be overwritten.',
+    weekDays:'一二三四五六日',
+    weekDaysEn:'MTWTFSS'
+  }
+};
+const t = k => T[S.lang][k] ?? k;
+
+/* 图标 */
+const ICON = {
+  logo:`<svg viewBox="0 0 64 64" fill="none">
+    <path d="M10 28L32 10L54 28" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 29V50H45" stroke="#00B4FF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M23 34l3-5h12l3 5v10H23V34z" fill="#fff"/>
+    <circle cx="27" cy="45" r="3" fill="#fff"/>
+    <circle cx="37" cy="45" r="3" fill="#fff"/>
+    <circle cx="48" cy="18" r="9" fill="#FFB800"/>
+    <path d="M44 18a4 4 0 108 0" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>`,
+  search:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
+  car:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-5.5A2 2 0 0 1 9.4 10h5.2a2 2 0 0 1 1.9 1.5L18 17"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>',
+  dashboard:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 4V2M16 4V2"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" width="14" height="14"><path d="M17.5 14.4c-.3-.2-1.7-.8-2-.9-.3-.1-.5-.2-.7.2-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-1.7-.8-2.8-1.5-4-3.4-.3-.5.3-.5.8-1.5.1-.2 0-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-1 1-1.2 2.3-.8 3.6.4 1.4 1.3 2.8 2.1 3.8 1.2 1.5 2.6 2.6 4.4 3.3 2.6 1 3.2.8 3.7.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.5-.3z"/><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3.1.8.8-3-.2-.3a8.2 8.2 0 1 1 7.2 3.9z"/></svg>'
+};
+
+/* DOM */
+const headerEl  = document.getElementById('header');
+const mainEl    = document.getElementById('main');
+const tabbarEl  = document.getElementById('tabbar');
+const overlayEl = document.getElementById('overlay');
+const sheetEl   = document.getElementById('sheet');
+const toastEl   = document.getElementById('toast');
+
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function getActiveReminders(v){
+  return (v.reminders || []).filter(r => !r.done);
+}
+function nextReminder(v){
+  return getActiveReminders(v)
+    .map(r => ({...r, d: daysUntil(r.date, r.time)}))
+    .sort((a,b) => a.d - b.d)[0];
+}
+function vehicleStatus(v){
+  const n = nextReminder(v);
+  if(!n) return { cls:'ok', label:'—', d:9999 };
+  if(n.d < 0) return { cls:'over', label:t('over'), d:n.d };
+  if(n.d === 0) return { cls:'due', label:t('today'), d:n.d };
+  if(n.d <= 7) return { cls:'due', label:n.d + ' ' + t('daysLater'), d:n.d };
+  return { cls:'ok', label:n.d + ' ' + t('daysLater'), d:n.d };
+}
+function reminderStatus(r){
+  const d = daysUntil(r.date, r.time);
+  if(d < 0) return { cls:'late', label:t('over'), d };
+  if(d === 0) return { cls:'alert', label:t('today'), d };
+  if(d <= 7) return { cls:'alert', label:d + ' ' + t('daysLater'), d };
+  return { cls:'', label:d + ' ' + t('daysLater'), d };
+}
+function typeEmoji(type){
+  return ({service:'🛠',insurance:'🛡',inspection:'📋',tyre:'🛞',battery:'🔋'})[type] || '🔔';
+}
+function typeLabel(r){
+  if(r.type === 'custom') return r.customLabel || t('custom');
+  return t(r.type);
+}
+function normalizePhone(raw){
+  let p = String(raw || '').replace(/\D/g, '');
+  if(!p) return '';
+  if(p.startsWith('0')) p = '6' + p;
+  return p;
+}
+function waLink(v, r){
+  const phone = normalizePhone(v.phone);
+  const keyMap = {
+    service:'waMsgService',
+    insurance:'waMsgInsurance',
+    inspection:'waMsgInspection',
+    tyre:'waMsgTyre',
+    battery:'waMsgBattery'
+  };
+  let msg;
+  if(r.type === 'custom'){
+    msg = t('waMsgCustom').replace('{plate}', v.plate).replace('{label}', typeLabel(r));
+  }else{
+    msg = t(keyMap[r.type] || 'waMsgService').replace('{plate}', v.plate);
+  }
+  return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(msg);
+}
+function leadChipLabel(d){
+  if(d === 0) return t('lead0');
+  if(d === 1) return t('lead1');
+  if(d === 3) return t('lead3');
+  if(d === 7) return t('lead7');
+  return d + (S.lang === 'zh' ? '天' : 'd');
+}
+
+function computeNextDate(dateStr, repeat, repeatValue, repeatUnit){
+  if(!repeat || repeat === 'none') return null;
+  if(repeat === '3m') return addMonths(dateStr, 3);
+  if(repeat === '6m') return addMonths(dateStr, 6);
+  if(repeat === '1y') return addYears(dateStr, 1);
+  if(repeat === '2y') return addYears(dateStr, 2);
+  if(repeat === 'custom'){
+    const val = Number(repeatValue) || 1;
+    if(repeatUnit === 'd') return addDaysToDateStr(dateStr, val);
+    if(repeatUnit === 'w') return addDaysToDateStr(dateStr, val * 7);
+    if(repeatUnit === 'm') return addMonths(dateStr, val);
+    if(repeatUnit === 'y') return addYears(dateStr, val);
+  }
+  return null;
+}
+function repeatText(r){
+  if(!r.repeat || r.repeat === 'none') return t('repeatNone');
+  if(r.repeat === '3m') return t('repeat3m');
+  if(r.repeat === '6m') return t('repeat6m');
+  if(r.repeat === '1y') return t('repeat1y');
+  if(r.repeat === '2y') return t('repeat2y');
+  if(r.repeat === 'custom'){
+    const unitMap = {d:t('unitD'),w:t('unitW'),m:t('unitM'),y:t('unitY')};
+    const unit = unitMap[r.repeatUnit] || t('unitM');
+    return (S.lang === 'zh' ? '每 ' : 'Every ') + (r.repeatValue || 1) + ' ' + unit;
+  }
+  return r.repeat;
+}
+
+/* ICS 导出 */
+function downloadICS(plate, remId){
+  const v = store.vehicles.find(x => x.plate === plate);
+  if(!v) return;
+  const r = (v.reminders || []).find(x => x.id === remId);
+  if(!r) return;
+
+  const dateStr = r.date.replace(/-/g, '');
+  const timeStr = (r.time || '09:00');
+  const [hhRaw, mmRaw] = timeStr.split(':');
+  const hh = Number(hhRaw) || 9;
+  const mm = Number(mmRaw) || 0;
+  const dtStart = dateStr + 'T' + pad2(hh) + pad2(mm) + '00';
+  const endHour = (hh + 1) % 24;
+  const dtEnd = dateStr + 'T' + pad2(endHour) + pad2(mm) + '00';
+
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+  const title = `${v.plate} · ${typeLabel(r)}`;
+  const desc = [
+    v.model || '',
+    `${t('reminderTitle')}: ${typeLabel(r)}`,
+    `${r.date} ${timeStr}`,
+    v.phone ? `${t('phone')}: ${v.phone}` : '',
+    v.address ? `${t('address')}: ${v.address}` : ''
+  ].filter(Boolean).join('\n');
+
+  const escICS = s => String(s)
+    .replace(/\\/g, '\\\\')
+    .replace(/\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+
+  const ics = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//ServisLink Workshop Bell//ZH-EN',
+    'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT',
+    `UID:${r.id}@servislink`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART:${dtStart}`,
+    `DTEND:${dtEnd}`,
+    `SUMMARY:${escICS(title)}`,
+    `DESCRIPTION:${escICS(desc)}`,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([ics], { type:'text/calendar;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${v.plate}-${r.date}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast(t('icsExported'));
+}
+
+/* 已完成任务 */
+function getCompletedTasks(rangeDays){
+  const cutoff = Date.now() - rangeDays * 86400000;
+  const res = [];
+  store.vehicles.forEach(v => {
+    (v.reminders || []).forEach(r => {
+      if(!r.done) return;
+      const ts = r.completedAt
+        ? new Date(r.completedAt).getTime()
+        : new Date((r.date || todayInit) + 'T09:00:00').getTime();
+      if(ts >= cutoff) res.push({ v, r, ts });
+    });
+  });
+  res.sort((a,b) => b.ts - a.ts);
+  return res;
+}
+
+/* =========================================================
+   Render
+   ========================================================= */
+function renderHeader(){
+  headerEl.innerHTML = `
+    <div class="brand-wrap">
+      <div class="logo-box">${ICON.logo}</div>
+      <div class="brand-text">
+        <div class="brand-line">
+          <h1>${t('brand')}</h1>
+          <span class="brand-cn">${t('brandCn')}</span>
+        </div>
+        <div class="brand-sub">${t('brandSub')}</div>
+      </div>
+    </div>
+    <button class="lang-btn" id="langBtn">${S.lang === 'zh' ? 'EN' : '中文'}</button>
+  `;
+  document.getElementById('langBtn').onclick = () => {
+    S.lang = S.lang === 'zh' ? 'en' : 'zh';
+    localStorage.setItem('servislink.lang', S.lang);
+    closeSheet();
+    render();
+  };
+}
+
+function renderTabbar(){
+  const tabs = [
+    { id:'home',      label:t('vehicles'),    icon:ICON.car },
+    { id:'dashboard', label:t('dashboard'),   icon:ICON.dashboard },
+    { id:'reminders', label:t('reminders'),   icon:ICON.bell },
+    { id:'settings',  label:t('settings'),    icon:ICON.gear }
+  ];
+  tabbarEl.innerHTML = tabs.map(x => `
+    <button class="tab ${S.tab === x.id ? 'active' : ''}" data-tab="${x.id}">
+      <span class="tab-ico">${x.icon}</span>
+      <span>${x.label}</span>
+    </button>
+  `).join('');
+  tabbarEl.querySelectorAll('.tab').forEach(btn => {
+    btn.onclick = () => {
+      S.tab = btn.dataset.tab;
+      S.query = '';
+      if(S.tab === 'dashboard'){
+        /* 初次进入保持当前月与今天选择 */
+      }
+      closeSheet();
+      renderMain(true);
+    };
+  });
+}
+
+function renderMain(resetScroll = true){
+  if(S.tab === 'home') mainEl.innerHTML = homeHTML();
+  else if(S.tab === 'dashboard') mainEl.innerHTML = dashboardHTML();
+  else if(S.tab === 'reminders') mainEl.innerHTML = remindersHTML();
+  else if(S.tab === 'settings') mainEl.innerHTML = settingsHTML();
+  if(resetScroll) mainEl.scrollTop = 0;
+  bindMainEvents();
+}
+
+/* Home */
+function homeHTML(){
+  const q = normPlate(S.query);
+  const qUpper = S.query.trim().toUpperCase();
+  const list = store.vehicles.filter(v => {
+    if(!q) return true;
+    return normPlate(v.plate).includes(q) ||
+           String(v.model || '').toUpperCase().includes(qUpper);
+  });
+
+  let hero = '';
+  if(!q && store.vehicles.length){
+    const sorted = store.vehicles
+      .map(v => ({ v, n: nextReminder(v) }))
+      .filter(x => x.n)
+      .sort((a,b) => a.n.d - b.n.d);
+    if(sorted.length){
+      const { v, n } = sorted[0];
+      const sub = n.d < 0
+        ? `${typeLabel(n)} · ${t('over')}`
+        : n.d === 0
+          ? `${typeLabel(n)} · ${t('today')}`
+          : `${typeLabel(n)} · ${n.d} ${t('daysLater')}`;
+      const fakeRem = { type:n.type, customLabel:n.customLabel };
+      hero = `
+        <div class="hero">
+          <div class="hero-top">
+            <div class="hero-label"><span class="bell-dot"></span>${t('nextDue')}</div>
+          </div>
+          <div class="hero-plate">${esc(v.plate)}</div>
+          <div class="hero-sub">${esc(v.model || '')} · ${esc(sub)}</div>
+          <div class="hero-actions">
+            <a class="hero-btn yellow" href="${waLink(v, fakeRem)}" target="_blank" rel="noopener">
+              ${ICON.wa}<span>${t('sendWA')}</span>
+            </a>
+            <button class="hero-btn cyan" data-open-plate="${esc(v.plate)}">${t('reminderTitle')}</button>
+          </div>
+        </div>`;
+    }
+  }
+
+  const cards = list.map(v => {
+    const st = vehicleStatus(v);
+    const n = nextReminder(v);
+    const nextText = n
+      ? `${typeLabel(n)} · ${n.d < 0 ? t('over') : n.d === 0 ? t('today') : n.d + ' ' + t('daysLater')}`
+      : t('noReminders');
+    return `
+      <div class="vcard" data-plate="${esc(v.plate)}">
+        <div class="plate">${esc(v.plate)}</div>
+        <div class="vmeta">
+          <div class="model">${esc(v.model || '—')}</div>
+          <div class="sub">${Number(v.mileage || 0).toLocaleString()} km · ${esc(nextText)}</div>
+        </div>
+        <div class="pill ${st.cls}">${esc(st.label)}</div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="search" id="searchBox">
+      ${ICON.search}
+      <input id="searchInput" type="search" inputmode="text" autocomplete="off"
+             placeholder="${esc(t('placeholder'))}" value="${esc(S.query)}">
+      <button class="clear-btn ${S.query ? 'show' : ''}" id="clearSearch">×</button>
+    </div>
+    ${hero}
+    <div class="sec-head">
+      <h2 class="sec-title">${t('vehicles')} (${list.length})</h2>
+      <button class="add-mini" id="openAddVehicle">${t('addVehicle')}</button>
+    </div>
+    ${cards || `<div class="empty">${q ? t('noMatch') : t('empty')}</div>`}
+  `;
+}
+
+/* Dashboard */
+function getMonthCells(year, month){
+  const first = new Date(year, month, 1);
+  const startDay = first.getDay(); // 0 Sun ... 6 Sat
+  const offset = (startDay + 6) % 7; // Monday first
+  const start = new Date(year, month, 1 - offset);
+  const cells = [];
+  for(let i = 0; i < 42; i++){
+    const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    cells.push({
+      dateStr: toDateStr(dt),
+      day: dt.getDate(),
+      inMonth: dt.getMonth() === month && dt.getFullYear() === year
+    });
+  }
+  return cells;
+}
+
+function dashboardHTML(){
+  const todayStr = toDateStr(new Date());
+  const selDate = S.calSelectedDate || todayStr;
+  const calY = S.calYear;
+  const calM = S.calMonth;
+
+  const active = [];
+  store.vehicles.forEach(v => {
+    (v.reminders || []).forEach(r => {
+      if(r.done) return;
+      const d = daysUntil(r.date, r.time);
+      active.push({ v, r, d });
+    });
+  });
+
+  const counts = {
+    over: active.filter(x => x.d < 0).length,
+    today: active.filter(x => x.d === 0).length,
+    d7: active.filter(x => x.d >= 0 && x.d <= 7).length,
+    d15: active.filter(x => x.d >= 0 && x.d <= 15).length,
+    d30: active.filter(x => x.d >= 0 && x.d <= 30).length,
+    completed: getCompletedTasks(S.completedRange).length
+  };
+
+  const byDate = {};
+  active.forEach(x => {
+    if(!byDate[x.r.date]) byDate[x.r.date] = [];
+    byDate[x.r.date].push(x);
+  });
+
+  const cells = getMonthCells(calY, calM);
+
+  const dowLabels = S.lang === 'zh'
+    ? ['一','二','三','四','五','六','日']
+    : ['M','T','W','T','F','S','S'];
+
+  const monthTitle = S.lang === 'zh'
+    ? `${calY}年${calM + 1}月`
+    : new Date(calY, calM, 1).toLocaleDateString('en-MY', { month:'short', year:'numeric' });
+
+  const calCellsHTML = cells.map(c => {
+    const dayItems = byDate[c.dateStr] || [];
+    const count = dayItems.length;
+    const hasOver = dayItems.some(x => x.d < 0);
+    const hasDue = dayItems.some(x => x.d === 0 || (x.d > 0 && x.d <= 7));
+    const badgeCls = hasOver ? 'over' : hasDue ? 'due' : '';
+    return `
+      <button class="cal-cell ${c.inMonth ? '' : 'out'} ${c.dateStr === todayStr ? 'today' : ''} ${c.dateStr === selDate ? 'selected' : ''}"
+              data-cal-date="${c.dateStr}">
+        <span>${c.day}</span>
+        ${count ? `<span class="cal-badge ${badgeCls}">${count}</span>` : ''}
+      </button>
+    `;
+  }).join('');
+
+  /* 判断统计高亮 */
+  const f = S.dashFilter || { type:'date' };
+  const isFilter = key => f.type === 'filter' && f.key === key;
+  const isCompleted = f.type === 'completed';
+
+  /* 列表区域 */
+  let listTitle = '';
+  let listRight = '';
+  let listItemsHTML = '';
+
+  if(isCompleted){
+    listTitle = t('completedTasks');
+    listRight = `
+      <div class="range-chips">
+        ${[7,30,90].map(d => `
+          <button class="range-chip ${S.completedRange === d ? 'on' : ''}" data-completed-range="${d}">
+            ${t('recent' + d)}
+          </button>
+        `).join('')}
+      </div>
+    `;
+    const items = getCompletedTasks(S.completedRange);
+    listItemsHTML = items.length
+      ? items.map(item => completedCardHTML(item)).join('')
+      : `<div class="empty">${t('noCompleted')}</div>`;
+  }else if(f.type === 'filter'){
+    const key = f.key;
+    let items = [];
+    if(key === 'over') items = active.filter(x => x.d < 0);
+    if(key === 'today') items = active.filter(x => x.d === 0);
+    if(key === '7') items = active.filter(x => x.d >= 0 && x.d <= 7);
+    if(key === '15') items = active.filter(x => x.d >= 0 && x.d <= 15);
+    if(key === '30') items = active.filter(x => x.d >= 0 && x.d <= 30);
+    items.sort((a,b) => a.d - b.d);
+
+    const titleMap = {
+      over: t('overdue'),
+      today: t('todayDue'),
+      '7': t('within7'),
+      '15': t('within15'),
+      '30': t('within30')
+    };
+    listTitle = titleMap[key] || t('selectedDay');
+    listRight = `<button class="back-day-btn" data-back-date>${t('backToToday')}</button>`;
+    listItemsHTML = items.length
+      ? items.map(item => taskCardHTML(item)).join('')
+      : `<div class="empty">${t('noTaskThisDay')}</div>`;
+  }else{
+    const dateStr = selDate;
+    const items = (byDate[dateStr] || []).slice().sort((a,b) => a.d - b.d);
+    listTitle = `${dateStr} · ${t('selectedDay')}`;
+    listItemsHTML = items.length
+      ? items.map(item => taskCardHTML(item)).join('')
+      : `<div class="empty">${t('noTaskThisDay')}</div>`;
+  }
+
+  return `
+    <div class="dash-stats">
+      <button class="stat over ${isFilter('over') ? 'active' : ''}" data-dash-stat="over">
+        <div class="num">${counts.over}</div>
+        <div class="lbl">${t('overdue')}</div>
+        ${counts.over ? '<span class="stat-tag"></span>' : ''}
+      </button>
+      <button class="stat today ${isFilter('today') ? 'active' : ''}" data-dash-stat="today">
+        <div class="num">${counts.today}</div>
+        <div class="lbl">${t('todayDue')}</div>
+        ${counts.today ? '<span class="stat-tag"></span>' : ''}
+      </button>
+      <button class="stat ${isFilter('7') ? 'active' : ''}" data-dash-stat="7">
+        <div class="num">${counts.d7}</div>
+        <div class="lbl">${t('within7')}</div>
+      </button>
+      <button class="stat ${isFilter('15') ? 'active' : ''}" data-dash-stat="15">
+        <div class="num">${counts.d15}</div>
+        <div class="lbl">${t('within15')}</div>
+      </button>
+      <button class="stat ${isFilter('30') ? 'active' : ''}" data-dash-stat="30">
+        <div class="num">${counts.d30}</div>
+        <div class="lbl">${t('within30')}</div>
+      </button>
+      <button class="stat done ${isCompleted ? 'active' : ''}" data-dash-stat="completed">
+        <div class="num">${counts.completed}</div>
+        <div class="lbl">${t('completed')}</div>
+        <span class="stat-tag"></span>
+      </button>
+    </div>
+
+    <div class="cal-card">
+      <div class="cal-head">
+        <div class="cal-month">${monthTitle}</div>
+        <div class="cal-nav">
+          <button class="cal-today-btn" data-cal-today>${t('calToday')}</button>
+          <button class="cal-arrow" data-cal-prev>‹</button>
+          <button class="cal-arrow" data-cal-next>›</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        ${dowLabels.map(d => `<div class="cal-dow">${d}</div>`).join('')}
+        ${calCellsHTML}
+      </div>
+    </div>
+
+    <div class="dash-list-head">
+      <div class="dash-filter-title">${esc(listTitle)}</div>
+      ${listRight}
+    </div>
+    ${listItemsHTML}
+  `;
+}
+
+function taskCardHTML(item){
+  const { v, r, d } = item;
+  const st = reminderStatus(r);
+  return `
+    <div class="task-card">
+      <div class="rem-icon ${st.cls}">${typeEmoji(r.type)}</div>
+      <div class="task-main" data-dash-vehicle="${esc(v.plate)}">
+        <div class="task-title">${esc(v.plate)} · ${esc(typeLabel(r))}</div>
+        <div class="task-sub">${esc(r.date)} ${esc(r.time || '09:00')} · ${esc(st.label)} · ${esc(repeatText(r))}</div>
+      </div>
+      <div class="task-actions">
+        <a class="wa-btn" href="${waLink(v, r)}" target="_blank" rel="noopener" title="${esc(t('sendWA'))}">
+          ${ICON.wa}
+        </a>
+        <button class="icon-action" data-ics-plate="${esc(v.plate)}" data-ics-rem="${esc(r.id)}" title="${esc(t('addToCalendar'))}">
+          📅
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function completedCardHTML(item){
+  const { v, r } = item;
+  const completedAtText = r.completedAt ? formatDateTime(r.completedAt) : (r.date || '—');
+  return `
+    <div class="task-card">
+      <div class="rem-icon" style="background:var(--ok-soft);color:var(--ok);">✓</div>
+      <div class="task-main" data-dash-vehicle="${esc(v.plate)}">
+        <div class="task-title">${esc(v.plate)} · ${esc(typeLabel(r))}</div>
+        <div class="task-sub">${t('originalDate')}: ${esc(r.date || '—')} · ${t('completedOn')}: ${esc(completedAtText)}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* Reminders */
+function remindersHTML(){
+  const all = [];
+  store.vehicles.forEach(v => {
+    (v.reminders || []).forEach(r => {
+      if(r.done) return;
+      const d = daysUntil(r.date, r.time);
+      all.push({ v, r, d });
+    });
+  });
+  all.sort((a,b) => a.d - b.d);
+
+  const filtered = all.filter(x => {
+    if(S.filter === 'over') return x.d < 0;
+    if(S.filter === '7') return x.d >= 0 && x.d <= 7;
+    if(S.filter === '30') return x.d >= 0 && x.d <= 30;
+    return true;
+  });
+
+  const chips = [
+    { id:'all', label:t('all') },
+    { id:'over', label:t('overdue') },
+    { id:'7', label:t('within7') },
+    { id:'30', label:t('within30') }
+  ].map(c => `
+    <button class="filter-chip ${S.filter === c.id ? 'on' : ''}" data-filter="${c.id}">${c.label}</button>
+  `).join('');
+
+  const rows = filtered.map(({ v, r, d }) => {
+    const st = reminderStatus(r);
+    const leadText = (r.leadDays || []).join('/');
+    return `
+      <div class="rem">
+        <div class="rem-icon ${st.cls}">${typeEmoji(r.type)}</div>
+        <div class="rem-body" data-edit-rem="${esc(r.id)}" data-edit-plate="${esc(v.plate)}">
+          <div class="rem-type">${esc(v.plate)} · ${esc(typeLabel(r))}</div>
+          <div class="rem-date">
+            ${esc(r.date)} ${esc(r.time || '09:00')} · ${esc(st.label)} · ${S.lang==='zh'?'提前':'lead'} ${esc(leadText)}${S.lang==='zh'?'天':'d'} · ${esc(repeatText(r))}
+            <span class="edit-hint">✎</span>
+          </div>
+        </div>
+        <div class="rem-actions">
+          <a class="wa-btn" href="${waLink(v, r)}" target="_blank" rel="noopener">
+            ${ICON.wa}<span>${t('sendWA')}</span>
+          </a>
+          <button class="done-btn" data-done-rem="${esc(r.id)}" data-done-plate="${esc(v.plate)}">
+            ${t('markDone')}
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+
+  return `
+    <div class="filters">${chips}</div>
+    ${rows || `<div class="empty">${t('noReminders')}</div>`}
+  `;
+}
+
+/* Settings */
+function settingsHTML(){
+  const notifState = ('Notification' in window) ? Notification.permission : 'unsupported';
+  const notifLabel = notifState === 'granted'
+    ? t('notifEnabled')
+    : notifState === 'denied'
+      ? t('notifDenied')
+      : t('notifEnable');
+
+  return `
+    <div class="brand-card">
+      <div class="logo-box">${ICON.logo}</div>
+      <div>
+        <h2>ServisLink · ${t('brandCn')}</h2>
+        <p>${t('brandSub')}</p>
+      </div>
+    </div>
+
+    <div class="set-item">
+      <div>
+        <div class="set-label">${t('langLabel')}</div>
+        <div class="set-desc">${t('langDesc')}</div>
+      </div>
+      <div class="seg">
+        <button class="${S.lang==='zh'?'on':''}" data-set-lang="zh">中文</button>
+        <button class="${S.lang==='en'?'on':''}" data-set-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="set-item">
+      <div>
+        <div class="set-label">${t('notifLabel')}</div>
+        <div class="set-desc">${t('notifDesc')}</div>
+      </div>
+      <button class="small-btn" id="notifBtn">${notifLabel}</button>
+    </div>
+
+    <div class="set-item">
+      <div>
+        <div class="set-label">${t('testReminder')}</div>
+        <div class="set-desc">${t('testDesc')}</div>
+      </div>
+      <button class="small-btn ghost" id="testNotifBtn">5s</button>
+    </div>
+
+    <div class="set-item">
+      <div>
+        <div class="set-label">${t('exportLabel')}</div>
+        <div class="set-desc">${t('exportDesc')}</div>
+      </div>
+      <button class="small-btn" id="exportBtn">${t('exportBtn')}</button>
+    </div>
+
+    <div class="set-item">
+      <div>
+        <div class="set-label">${t('importLabel')}</div>
+        <div class="set-desc">${t('importDesc')}</div>
+      </div>
+      <button class="small-btn ghost" id="importBtn">${t('importBtn')}</button>
+      <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none">
+    </div>
+
+    <div class="set-item">
+      <div>
+        <div class="set-label">${t('contactsLabel')}</div>
+        <div class="set-desc">${t('contactsDesc')}</div>
+      </div>
+      <button class="small-btn ghost" id="contactsBtn">${t('contactsBtn')}</button>
+    </div>
+
+    <div class="set-item">
+      <div>
+        <div class="set-label">${t('resetLabel')}</div>
+        <div class="set-desc">${t('resetDesc')}</div>
+      </div>
+      <button class="small-btn ghost" id="resetBtn">${t('resetBtn')}</button>
+    </div>
+  `;
+}
+
+/* =========================================================
+   Sheet
+   ========================================================= */
+function openSheet(html){
+  sheetEl.innerHTML = html;
+  sheetEl.classList.add('show');
+  overlayEl.classList.add('show');
+}
+function closeSheet(){
+  sheetEl.classList.remove('show');
+  overlayEl.classList.remove('show');
+  S.openPlate = null;
+  sheetEl.innerHTML = '';
+}
+
+/* 车辆详情 */
+function openVehicle(plate){
+  const v = store.vehicles.find(x => x.plate === plate);
+  if(!v) return;
+  S.openPlate = plate;
+
+  const remRows = (v.reminders || [])
+    .slice()
+    .sort((a,b) => daysUntil(a.date,a.time) - daysUntil(b.date,b.time))
+    .map(r => {
+      const st = reminderStatus(r);
+      const done = !!r.done;
+      return `
+        <div class="rem" style="${done ? 'opacity:.55' : ''}">
+          <div class="rem-icon ${st.cls}">${typeEmoji(r.type)}</div>
+          <div class="rem-body" ${done ? '' : `data-sheet-edit-rem="${esc(r.id)}"`}>
+            <div class="rem-type">${esc(typeLabel(r))} ${done ? '✓' : ''}</div>
+            <div class="rem-date">
+              ${esc(r.date)} ${esc(r.time || '09:00')} · ${done ? t('reminderDone') : esc(st.label)} · ${S.lang==='zh'?'提前':'lead'} ${(r.leadDays||[]).join('/')}${S.lang==='zh'?'天':'d'} · ${esc(repeatText(r))}
+              ${done ? '' : '<span class="edit-hint">✎</span>'}
+            </div>
+          </div>
+          <div class="rem-actions">
+            <a class="wa-btn" href="${waLink(v, r)}" target="_blank" rel="noopener">
+              ${ICON.wa}<span>${t('sendWA')}</span>
+            </a>
+            ${done ? '' : `
+              <button class="icon-action" data-ics-plate="${esc(v.plate)}" data-ics-rem="${esc(r.id)}" title="${esc(t('addToCalendar'))}">📅</button>
+              <button class="done-btn" data-sheet-done="${esc(r.id)}">${t('markDone')}</button>
+            `}
+          </div>
+        </div>`;
+    }).join('');
+
+  openSheet(`
+    <div class="grabber"></div>
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-plate">${esc(v.plate)}</div>
+        <div class="sheet-model">${esc(v.model || '—')}</div>
+      </div>
+      <button class="icon-btn" id="closeSheetBtn">×</button>
+    </div>
+
+    <div class="grid">
+      <div class="cell"><div class="k">${t('mileage')}</div><div class="v">${Number(v.mileage||0).toLocaleString()} km</div></div>
+      <div class="cell"><div class="k">${t('tire')}</div><div class="v">${esc(v.tire || '—')}</div></div>
+      <div class="cell"><div class="k">${t('batterySize')}</div><div class="v">${esc(v.battery || '—')}</div></div>
+      <div class="cell"><div class="k">${t('phone')}</div><div class="v">${esc(v.phone || '—')}</div></div>
+      <div class="cell full"><div class="k">${t('address')}</div><div class="v">${esc(v.address || '—')}</div></div>
+      <div class="cell full"><div class="k">${t('vin')}</div><div class="v">${esc(v.vin || '—')}</div></div>
+    </div>
+
+    <div class="sec-head">
+      <h2 class="sec-title">${t('reminderTitle')}</h2>
+      <button class="add-mini" id="openAddReminder">${t('addReminder')}</button>
+    </div>
+    ${remRows || `<div class="empty">${t('noReminders')}</div>`}
+
+    <div class="btn-row">
+      <button class="btn danger-ghost" id="deleteVehicleBtn">${t('delete')}</button>
+      <button class="btn" id="editVehicleBtn">${t('edit')}</button>
+    </div>
+  `);
+
+  document.getElementById('closeSheetBtn').onclick = closeSheet;
+
+  document.getElementById('editVehicleBtn').onclick = () => {
+    openAddVehicleForm('', plate);
+  };
+
+  document.getElementById('deleteVehicleBtn').onclick = () => {
+    if(!confirm(t('confirmDelete'))) return;
+    store.vehicles = store.vehicles.filter(x => x.plate !== plate);
+    saveStore();
+    closeSheet();
+    renderMain(false);
+    showToast(t('deleted'));
+  };
+
+  const addRemBtn = document.getElementById('openAddReminder');
+  if(addRemBtn) addRemBtn.onclick = () => openReminderForm(plate);
+
+  sheetEl.querySelectorAll('[data-sheet-done]').forEach(btn => {
+    btn.onclick = () => completeReminder(plate, btn.dataset.sheetDone);
+  });
+  sheetEl.querySelectorAll('[data-sheet-edit-rem]').forEach(el => {
+    el.onclick = () => openReminderForm(plate, el.dataset.sheetEditRem, false);
+  });
+  sheetEl.querySelectorAll('[data-ics-rem]').forEach(btn => {
+    btn.onclick = () => downloadICS(btn.dataset.icsPlate, btn.dataset.icsRem);
+  });
+}
+
+/* 添加 / 编辑车辆 */
+function openAddVehicleForm(prefillPhone = '', editPlate = null){
+  const editing = editPlate ? store.vehicles.find(x => x.plate === editPlate) : null;
+  const title = editing ? t('editVehicle') : t('addVehicle');
+
+  openSheet(`
+    <div class="grabber"></div>
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-plate" style="font-size:20px;background:var(--cyan);">${esc(title)}</div>
+      </div>
+      <button class="icon-btn" id="closeSheetBtn">×</button>
+    </div>
+
+    <form id="vehicleForm">
+      <div class="form-group">
+        <label class="form-label">${t('plateLabel')} <span class="req">*</span></label>
+        <input class="input plate-input" id="fPlate" required placeholder="VBU8821"
+               value="${esc(editing ? editing.plate : '')}">
+        <div class="help">${t('plateHelp')}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">${t('modelLabel')}</label>
+        <input class="input" id="fModel" placeholder="Perodua Myvi 1.5"
+               value="${esc(editing ? editing.model : '')}">
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">${t('mileageLabel')}</label>
+          <input class="input" id="fMileage" type="number" inputmode="numeric" placeholder="48000"
+                 value="${editing ? esc(editing.mileage) : ''}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">${t('vinLabel')}</label>
+          <input class="input" id="fVin" placeholder="VIN"
+                 value="${esc(editing ? editing.vin : '')}">
+        </div>
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">${t('tireLabel')}</label>
+          <input class="input" id="fTire" placeholder="185/55 R15"
+                 value="${esc(editing ? editing.tire : '')}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">${t('batteryLabel')}</label>
+          <input class="input" id="fBattery" placeholder="NS40"
+                 value="${esc(editing ? editing.battery : '')}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">${t('phoneLabel')}</label>
+        <input class="input" id="fPhone" type="tel" inputmode="tel"
+               value="${esc(editing ? editing.phone : prefillPhone)}" placeholder="0123456789">
+        <div class="help">${t('phoneHelp')}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">${t('addressLabel')}</label>
+        <input class="input" id="fAddress" placeholder="No, Jalan ..."
+               value="${esc(editing ? editing.address : '')}">
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="cancelVehicle">${t('cancel')}</button>
+        <button type="submit" class="btn">${t('save')}</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById('closeSheetBtn').onclick = () => {
+    if(editing) openVehicle(editing.plate);
+    else closeSheet();
+  };
+  document.getElementById('cancelVehicle').onclick = () => {
+    if(editing) openVehicle(editing.plate);
+    else closeSheet();
+  };
+  document.getElementById('fPlate').focus();
+
+  document.getElementById('vehicleForm').onsubmit = e => {
+    e.preventDefault();
+    const plateRaw = document.getElementById('fPlate').value.trim();
+    if(!plateRaw){
+      showToast(t('plateRequired'));
+      return;
+    }
+    const plate = normPlate(plateRaw);
+    if(!plate){
+      showToast(t('plateRequired'));
+      return;
+    }
+
+    const dup = store.vehicles.find(v =>
+      normPlate(v.plate) === plate && (!editing || v !== editing)
+    );
+    if(dup){
+      showToast(t('plateExists'));
+      return;
+    }
+
+    const data = {
+      plate,
+      model: document.getElementById('fModel').value.trim(),
+      vin: document.getElementById('fVin').value.trim(),
+      mileage: Number(document.getElementById('fMileage').value) || 0,
+      tire: document.getElementById('fTire').value.trim(),
+      battery: document.getElementById('fBattery').value.trim(),
+      phone: normalizePhone(document.getElementById('fPhone').value),
+      address: document.getElementById('fAddress').value.trim()
+    };
+
+    if(editing){
+      Object.assign(editing, data);
+      saveStore();
+      S.openPlate = plate;
+      renderMain(false);
+      openVehicle(plate);
+      showToast(t('saved'));
+    }else{
+      const v = { ...data, reminders: [] };
+      store.vehicles.unshift(v);
+      saveStore();
+      S.tab = 'home';
+      S.query = '';
+      renderMain(true);
+      openVehicle(plate);
+      showToast(t('saved'));
+    }
+  };
+}
+
+/* 添加 / 编辑提醒 */
+let selectedLeads = [7,1,0];
+
+function openReminderForm(plate, editRemId = null, fromList = false){
+  const v = store.vehicles.find(x => x.plate === plate);
+  if(!v) return;
+  const editing = editRemId ? (v.reminders || []).find(r => r.id === editRemId) : null;
+
+  selectedLeads = editing ? (editing.leadDays || [7,1,0]).slice() : [7,1,0];
+
+  const typeVal = editing ? editing.type : 'service';
+  const customVal = editing ? (editing.customLabel || '') : '';
+  const dateVal = editing ? editing.date : addDays(7);
+  const timeVal = editing ? (editing.time || '09:00') : '09:00';
+  const repeatVal = editing ? (editing.repeat || 'none') : '6m';
+  const repeatValNum = editing && editing.repeatValue ? editing.repeatValue : 6;
+  const repeatUnitVal = editing && editing.repeatUnit ? editing.repeatUnit : 'm';
+
+  const goBack = () => {
+    if(fromList){
+      closeSheet();
+      renderMain(false);
+    }else{
+      openVehicle(plate);
+    }
+  };
+
+  const allLeadOptions = Array.from(new Set([7,3,1,0, ...selectedLeads]))
+    .sort((a,b) => b - a);
+
+  openSheet(`
+    <div class="grabber"></div>
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-plate" style="font-size:20px;background:var(--cyan);">
+          ${editing ? esc(t('editReminder')) : esc(t('addReminder'))}
+        </div>
+        <div class="sheet-model">${esc(v.plate)} · ${esc(v.model || '')}</div>
+      </div>
+      <button class="icon-btn" id="closeSheetBtn">×</button>
+    </div>
+
+    <form id="reminderForm">
+      <div class="form-group">
+        <label class="form-label">${t('reminderType')}</label>
+        <select class="select" id="rType">
+          <option value="service" ${typeVal==='service'?'selected':''}>${t('service')}</option>
+          <option value="insurance" ${typeVal==='insurance'?'selected':''}>${t('insurance')}</option>
+          <option value="inspection" ${typeVal==='inspection'?'selected':''}>${t('inspection')}</option>
+          <option value="tyre" ${typeVal==='tyre'?'selected':''}>${t('tyre')}</option>
+          <option value="battery" ${typeVal==='battery'?'selected':''}>${t('battery')}</option>
+          <option value="custom" ${typeVal==='custom'?'selected':''}>${t('custom')}</option>
+        </select>
+      </div>
+      <div class="form-group" id="customTypeWrap" style="display:${typeVal==='custom'?'block':'none'}">
+        <label class="form-label">${t('custom')}</label>
+        <input class="input" id="rCustomLabel" placeholder="${esc(t('customTypePlaceholder'))}"
+               value="${esc(customVal)}">
+      </div>
+      <div class="row-2">
+        <div class="form-group">
+          <label class="form-label">${t('reminderDate')} <span class="req">*</span></label>
+          <input class="input" id="rDate" type="date" required value="${esc(dateVal)}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">${t('reminderTime')}</label>
+          <input class="input" id="rTime" type="time" value="${esc(timeVal)}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">${t('leadLabel')}</label>
+        <div class="lead-chips" id="leadChips"></div>
+        <div style="display:flex;gap:8px;margin-top:8px;align-items:center;">
+          <input class="input" id="rCustomLead" type="number" min="0" max="365"
+                 placeholder="${esc(t('customLeadPlaceholder'))}" style="max-width:130px;">
+          <span class="help" style="margin:0">${t('customLead')}</span>
+          <button type="button" class="small-btn ghost" id="addCustomLead">+</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">${t('repeatLabel')}</label>
+        <select class="select" id="rRepeat">
+          <option value="none" ${repeatVal==='none'?'selected':''}>${t('repeatNone')}</option>
+          <option value="3m" ${repeatVal==='3m'?'selected':''}>${t('repeat3m')}</option>
+          <option value="6m" ${repeatVal==='6m'?'selected':''}>${t('repeat6m')}</option>
+          <option value="1y" ${repeatVal==='1y'?'selected':''}>${t('repeat1y')}</option>
+          <option value="2y" ${repeatVal==='2y'?'selected':''}>${t('repeat2y')}</option>
+          <option value="custom" ${repeatVal==='custom'?'selected':''}>${t('repeatCustom')}</option>
+        </select>
+        <div id="customRepeatWrap" style="display:${repeatVal==='custom'?'block':'none'};margin-top:8px;">
+          <div class="row-2">
+            <input class="input" id="rRepeatValue" type="number" min="1" max="365"
+                   value="${esc(repeatValNum)}">
+            <select class="select" id="rRepeatUnit">
+              <option value="d" ${repeatUnitVal==='d'?'selected':''}>${t('unitD')}</option>
+              <option value="w" ${repeatUnitVal==='w'?'selected':''}>${t('unitW')}</option>
+              <option value="m" ${repeatUnitVal==='m'?'selected':''}>${t('unitM')}</option>
+              <option value="y" ${repeatUnitVal==='y'?'selected':''}>${t('unitY')}</option>
+            </select>
+          </div>
+          <div class="help">${t('repeatCustomHelp')}</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost" id="cancelReminder">${t('cancel')}</button>
+        <button type="submit" class="btn">${t('save')}</button>
+      </div>
+    </form>
+  `);
+
+  document.getElementById('closeSheetBtn').onclick = goBack;
+  document.getElementById('cancelReminder').onclick = goBack;
+
+  const typeSel = document.getElementById('rType');
+  const customWrap = document.getElementById('customTypeWrap');
+  typeSel.onchange = () => {
+    customWrap.style.display = typeSel.value === 'custom' ? 'block' : 'none';
+  };
+
+  const repeatSel = document.getElementById('rRepeat');
+  const customRepeatWrap = document.getElementById('customRepeatWrap');
+  repeatSel.onchange = () => {
+    customRepeatWrap.style.display = repeatSel.value === 'custom' ? 'block' : 'none';
+  };
+
+  const chipsWrap = document.getElementById('leadChips');
+  function bindChipEvents(){
+    chipsWrap.querySelectorAll('.lead-chip').forEach(chip => {
+      chip.onclick = () => {
+        const d = Number(chip.dataset.lead);
+        if(selectedLeads.includes(d)){
+          selectedLeads = selectedLeads.filter(x => x !== d);
+        }else{
+          selectedLeads.push(d);
+        }
+        chip.classList.toggle('on');
+      };
+    });
+  }
+  function renderLeadChips(){
+    const all = Array.from(new Set([7,3,1,0, ...selectedLeads]))
+      .sort((a,b) => b - a);
+    chipsWrap.innerHTML = all.map(d => `
+      <button type="button" class="lead-chip ${selectedLeads.includes(d) ? 'on' : ''}" data-lead="${d}">
+        ${leadChipLabel(d)}
+      </button>
+    `).join('');
+    bindChipEvents();
+  }
+  renderLeadChips();
+
+  document.getElementById('addCustomLead').onclick = () => {
+    const val = Number(document.getElementById('rCustomLead').value);
+    if(!Number.isFinite(val) || val < 0 || val > 365) return;
+    if(!selectedLeads.includes(val)) selectedLeads.push(val);
+    document.getElementById('rCustomLead').value = '';
+    renderLeadChips();
+  };
+
+  document.getElementById('reminderForm').onsubmit = e => {
+    e.preventDefault();
+    const date = document.getElementById('rDate').value;
+    if(!date){
+      showToast(t('dateRequired'));
+      return;
+    }
+    const type = typeSel.value;
+    const repeat = repeatSel.value;
+    const repeatValue = repeat === 'custom'
+      ? Number(document.getElementById('rRepeatValue').value) || 1
+      : null;
+    const repeatUnit = repeat === 'custom'
+      ? document.getElementById('rRepeatUnit').value
+      : null;
+
+    const data = {
+      type,
+      customLabel: type === 'custom' ? document.getElementById('rCustomLabel').value.trim() : '',
+      date,
+      time: document.getElementById('rTime').value || '09:00',
+      leadDays: selectedLeads.slice().sort((a,b) => b - a),
+      repeat,
+      repeatValue,
+      repeatUnit
+    };
+
+    if(editing){
+      Object.assign(editing, data);
+    }else{
+      v.reminders.push({ id: uid('r'), ...data, done: false });
+    }
+
+    saveStore();
+    scheduleCheckSoon();
+    showToast(t('saved'));
+
+    if(fromList){
+      closeSheet();
+      S.tab = 'reminders';
+      renderMain(false);
+    }else{
+      openVehicle(plate);
+    }
+  };
+}
+
+/* 完成提醒 & 自动生成下一次 */
+function completeReminder(plate, remId){
+  const v = store.vehicles.find(x => x.plate === plate);
+  if(!v) return;
+  const r = (v.reminders || []).find(x => x.id === remId);
+  if(!r) return;
+
+  r.done = true;
+  r.completedAt = new Date().toISOString();
+
+  const nextDate = computeNextDate(r.date, r.repeat, r.repeatValue, r.repeatUnit);
+  if(nextDate){
+    v.reminders.push({
+      id: uid('r'),
+      type: r.type,
+      customLabel: r.customLabel || '',
+      date: nextDate,
+      time: r.time || '09:00',
+      leadDays: (r.leadDays || [7,1,0]).slice(),
+      repeat: r.repeat,
+      repeatValue: r.repeatValue || null,
+      repeatUnit: r.repeatUnit || null,
+      done: false
+    });
+    showToast(t('nextRepeatCreated'));
+  }else{
+    showToast(t('reminderDone'));
+  }
+
+  saveStore();
+  renderMain(false);
+  if(S.openPlate === plate) openVehicle(plate);
+}
+
+/* =========================================================
+   通知
+   ========================================================= */
+let notifiedMap = JSON.parse(localStorage.getItem('servislink.notified') || '{}');
+
+function saveNotified(){
+  localStorage.setItem('servislink.notified', JSON.stringify(notifiedMap));
+}
+function requestNotifPermission(){
+  if(!('Notification' in window)){
+    showToast('Notification unsupported');
+    return;
+  }
+  Notification.requestPermission().then(() => {
+    renderMain(false);
+  });
+}
+function fireNotification(title, body){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  try{
+    new Notification(title, { body });
+  }catch(e){}
+}
+function checkReminders(){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  const today = toDateStr(new Date());
+  store.vehicles.forEach(v => {
+    (v.reminders || []).forEach(r => {
+      if(r.done) return;
+      const d = daysUntil(r.date, r.time);
+      const leads = r.leadDays || [0];
+      const shouldNotify = d <= 0 || leads.includes(d);
+      if(!shouldNotify) return;
+      const key = `${v.plate}|${r.id}|${r.date}|${today}|${d}`;
+      if(notifiedMap[key]) return;
+      notifiedMap[key] = true;
+      saveNotified();
+      const title = t('notifTitle') + ' · ' + v.plate;
+      const body = t('notifBody')
+        .replace('{plate}', v.plate)
+        .replace('{type}', typeLabel(r));
+      fireNotification(title, body);
+    });
+  });
+}
+function scheduleCheckSoon(){
+  setTimeout(checkReminders, 500);
+}
+
+/* =========================================================
+   CSV
+   ========================================================= */
+function exportCSV(){
+  const head = ['plate','model','vin','mileage','tire','battery','phone','address',
+                'reminder_type','reminder_custom','reminder_date','reminder_time','lead_days','repeat','done'];
+  const rows = [];
+  store.vehicles.forEach(v => {
+    if(!v.reminders || !v.reminders.length){
+      rows.push([
+        v.plate, v.model||'', v.vin||'', v.mileage||0, v.tire||'', v.battery||'',
+        v.phone||'', v.address||'', '', '', '', '', '', '', ''
+      ]);
+    }else{
+      v.reminders.forEach(r => {
+        rows.push([
+          v.plate, v.model||'', v.vin||'', v.mileage||0, v.tire||'', v.battery||'',
+          v.phone||'', v.address||'', r.type||'', r.customLabel||'',
+          r.date||'', r.time||'09:00', (r.leadDays||[]).join('/'), r.repeat||'none', r.done ? '1' : '0'
+        ]);
+      });
+    }
+  });
+  const csv = [head, ...rows].map(line =>
+    line.map(x => `"${String(x ?? '').replace(/"/g,'""')}"`).join(',')
+  ).join('\n');
+
+  const blob = new Blob(['\ufeff' + csv], { type:'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `servislink-chechang-ling-${toDateStr(new Date())}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast(t('exported'));
+}
+
+function parseCSV(text){
+  const rows = [];
+  let row = [];
+  let cur = '';
+  let inQuotes = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i];
+    const next = text[i+1];
+    if(inQuotes){
+      if(ch === '"' && next === '"'){ cur += '"'; i++; }
+      else if(ch === '"'){ inQuotes = false; }
+      else { cur += ch; }
+    }else{
+      if(ch === '"'){ inQuotes = true; }
+      else if(ch === ','){ row.push(cur); cur = ''; }
+      else if(ch === '\n'){ row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if(ch === '\r'){ /* skip */ }
+      else { cur += ch; }
+    }
+  }
+  if(cur.length || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
+}
+
+function importCSV(file){
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const text = String(reader.result || '').replace(/^\ufeff/, '');
+      const rows = parseCSV(text);
+      if(rows.length < 2) throw new Error('empty');
+      const head = rows[0].map(h => h.trim().toLowerCase());
+      const idx = name => head.indexOf(name);
+
+      const iPlate = idx('plate');
+      if(iPlate === -1) throw new Error('no plate');
+
+      const iModel = idx('model');
+      const iVin = idx('vin');
+      const iMileage = idx('mileage');
+      const iTire = idx('tire');
+      const iBattery = idx('battery');
+      const iPhone = idx('phone');
+      const iAddress = idx('address');
+      const iRType = idx('reminder_type');
+      const iRCustom = idx('reminder_custom');
+      const iRDate = idx('reminder_date');
+      const iRTime = idx('reminder_time');
+      const iRLead = idx('lead_days');
+      const iRRepeat = idx('repeat');
+      const iRDone = idx('done');
+
+      let vehicleCount = 0;
+      const map = new Map();
+
+      rows.slice(1).forEach(cols => {
+        const plateRaw = String(cols[iPlate] || '').trim();
+        if(!plateRaw) return;
+        const plate = normPlate(plateRaw);
+        if(!plate) return;
+        let v = map.get(plate);
+        if(!v){
+          v = {
+            plate,
+            model: iModel >= 0 ? String(cols[iModel] || '').trim() : '',
+            vin: iVin >= 0 ? String(cols[iVin] || '').trim() : '',
+            mileage: iMileage >= 0 ? Number(cols[iMileage]) || 0 : 0,
+            tire: iTire >= 0 ? String(cols[iTire] || '').trim() : '',
+            battery: iBattery >= 0 ? String(cols[iBattery] || '').trim() : '',
+            phone: iPhone >= 0 ? normalizePhone(cols[iPhone]) : '',
+            address: iAddress >= 0 ? String(cols[iAddress] || '').trim() : '',
+            reminders: []
+          };
+          map.set(plate, v);
+          vehicleCount++;
+        }
+        const rType = iRType >= 0 ? String(cols[iRType] || '').trim() : '';
+        const rDate = iRDate >= 0 ? String(cols[iRDate] || '').trim() : '';
+        if(rType && rDate){
+          const leadsRaw = iRLead >= 0 ? String(cols[iRLead] || '').trim() : '7/1/0';
+          const leadDays = leadsRaw
+            .split(/[\/,;\s]+/)
+            .map(Number)
+            .filter(n => Number.isFinite(n) && n >= 0);
+          v.reminders.push({
+            id: uid('r'),
+            type: rType,
+            customLabel: iRCustom >= 0 ? String(cols[iRCustom] || '').trim() : '',
+            date: rDate,
+            time: iRTime >= 0 ? (String(cols[iRTime] || '').trim() || '09:00') : '09:00',
+            leadDays: leadDays.length ? leadDays : [7,1,0],
+            repeat: iRRepeat >= 0 ? (String(cols[iRRepeat] || '').trim() || 'none') : 'none',
+            repeatValue: null,
+            repeatUnit: null,
+            done: iRDone >= 0 ? String(cols[iRDone] || '').trim() === '1' : false,
+            completedAt: iRDone >= 0 && String(cols[iRDone] || '').trim() === '1' ? new Date().toISOString() : null
+          });
+        }
+      });
+
+      store.vehicles = Array.from(map.values());
+      saveStore();
+      renderMain(true);
+      scheduleCheckSoon();
+      showToast(t('imported') + ' ' + vehicleCount + ' ' + t('importedCount'));
+    }catch(err){
+      alert('CSV import failed: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* 手机通讯录 */
+async function pickContact(){
+  if('contacts' in navigator && 'select' in navigator.contacts){
+    try{
+      const contacts = await navigator.contacts.select(['name','tel'], { multiple:false });
+      if(contacts && contacts.length){
+        const tel = (contacts[0].tel && contacts[0].tel[0]) || '';
+        openAddVehicleForm(tel);
+        showToast(t('contactsPicked'));
+      }
+    }catch(e){}
+  }else{
+    showToast(t('contactsUnsupported'));
+  }
+}
+
+/* =========================================================
+   事件绑定
+   ========================================================= */
+function bindMainEvents(){
+  const searchBox = document.getElementById('searchBox');
+  const searchInput = document.getElementById('searchInput');
+
+  if(searchBox && searchInput){
+    searchBox.onclick = e => {
+      if(e.target.id === 'clearSearch') return;
+      searchInput.focus();
+    };
+  }
+
+  if(searchInput){
+    searchInput.oninput = e => {
+      S.query = e.target.value;
+      const pos = e.target.selectionStart;
+      renderMain(false);
+      const inp = document.getElementById('searchInput');
+      if(inp){
+        inp.focus();
+        try{ inp.setSelectionRange(pos, pos); }catch(e){}
+      }
+    };
+  }
+
+  const clearBtn = document.getElementById('clearSearch');
+  if(clearBtn){
+    clearBtn.onclick = () => {
+      S.query = '';
+      renderMain(false);
+    };
+  }
+
+  const addBtn = document.getElementById('openAddVehicle');
+  if(addBtn) addBtn.onclick = () => openAddVehicleForm();
+
+  mainEl.querySelectorAll('.vcard').forEach(card => {
+    card.onclick = () => openVehicle(card.dataset.plate);
+  });
+  mainEl.querySelectorAll('[data-open-plate]').forEach(btn => {
+    btn.onclick = () => openVehicle(btn.dataset.openPlate);
+  });
+  mainEl.querySelectorAll('[data-filter]').forEach(chip => {
+    chip.onclick = () => {
+      S.filter = chip.dataset.filter;
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-done-rem]').forEach(btn => {
+    btn.onclick = () => completeReminder(btn.dataset.donePlate, btn.dataset.doneRem);
+  });
+  mainEl.querySelectorAll('[data-edit-rem]').forEach(el => {
+    el.onclick = () => openReminderForm(el.dataset.editPlate, el.dataset.editRem, true);
+  });
+
+  /* Dashboard events */
+  mainEl.querySelectorAll('[data-dash-stat]').forEach(btn => {
+    btn.onclick = () => {
+      const key = btn.dataset.dashStat;
+      if(key === 'completed'){
+        S.dashFilter = { type:'completed' };
+      }else{
+        S.dashFilter = { type:'filter', key };
+      }
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-cal-date]').forEach(btn => {
+    btn.onclick = () => {
+      const dateStr = btn.dataset.calDate;
+      S.calSelectedDate = dateStr;
+      S.dashFilter = { type:'date' };
+      const dt = new Date(dateStr + 'T00:00:00');
+      S.calYear = dt.getFullYear();
+      S.calMonth = dt.getMonth();
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-cal-prev]').forEach(btn => {
+    btn.onclick = () => {
+      let m = S.calMonth - 1, y = S.calYear;
+      if(m < 0){ m = 11; y--; }
+      S.calYear = y; S.calMonth = m;
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-cal-next]').forEach(btn => {
+    btn.onclick = () => {
+      let m = S.calMonth + 1, y = S.calYear;
+      if(m > 11){ m = 0; y++; }
+      S.calYear = y; S.calMonth = m;
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-cal-today]').forEach(btn => {
+    btn.onclick = () => {
+      const now = new Date();
+      S.calYear = now.getFullYear();
+      S.calMonth = now.getMonth();
+      S.calSelectedDate = toDateStr(now);
+      S.dashFilter = { type:'date' };
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-back-date]').forEach(btn => {
+    btn.onclick = () => {
+      const now = new Date();
+      S.calYear = now.getFullYear();
+      S.calMonth = now.getMonth();
+      S.calSelectedDate = toDateStr(now);
+      S.dashFilter = { type:'date' };
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-completed-range]').forEach(chip => {
+    chip.onclick = () => {
+      S.completedRange = Number(chip.dataset.completedRange);
+      renderMain(false);
+    };
+  });
+  mainEl.querySelectorAll('[data-dash-vehicle]').forEach(el => {
+    el.onclick = () => openVehicle(el.dataset.dashVehicle);
+  });
+  mainEl.querySelectorAll('[data-ics-rem]').forEach(btn => {
+    btn.onclick = () => downloadICS(btn.dataset.icsPlate, btn.dataset.icsRem);
+  });
+
+  /* Settings */
+  mainEl.querySelectorAll('[data-set-lang]').forEach(btn => {
+    btn.onclick = () => {
+      S.lang = btn.dataset.setLang;
+      localStorage.setItem('servislink.lang', S.lang);
+      render();
+    };
+  });
+
+  const notifBtn = document.getElementById('notifBtn');
+  if(notifBtn) notifBtn.onclick = requestNotifPermission;
+
+  const testNotifBtn = document.getElementById('testNotifBtn');
+  if(testNotifBtn){
+    testNotifBtn.onclick = () => {
+      if('Notification' in window && Notification.permission === 'default'){
+        Notification.requestPermission().then(() => scheduleTest());
+      }else{
+        scheduleTest();
+      }
+    };
+  }
+  function scheduleTest(){
+    showToast(t('testScheduled'));
+    setTimeout(() => {
+      fireNotification(t('testTitle'), t('testBody'));
+      showToast(t('testTitle'));
+    }, 5000);
+  }
+
+  const exportBtn = document.getElementById('exportBtn');
+  if(exportBtn) exportBtn.onclick = exportCSV;
+
+  const importBtn = document.getElementById('importBtn');
+  const fileInput = document.getElementById('csvFileInput');
+  if(importBtn && fileInput){
+    importBtn.onclick = () => fileInput.click();
+    fileInput.onchange = e => {
+      const f = e.target.files && e.target.files[0];
+      if(f) importCSV(f);
+      fileInput.value = '';
+    };
+  }
+
+  const contactsBtn = document.getElementById('contactsBtn');
+  if(contactsBtn) contactsBtn.onclick = pickContact;
+
+  const resetBtn = document.getElementById('resetBtn');
+  if(resetBtn){
+    resetBtn.onclick = () => {
+      if(!confirm(t('confirmReset'))) return;
+      store = seedData();
+      saveStore();
+      notifiedMap = {};
+      saveNotified();
+      render();
+      showToast(t('resetBtn'));
+    };
+  }
+}
+
+overlayEl.onclick = closeSheet;
+
+/* 启动 */
+function render(){
+  renderHeader();
+  renderTabbar();
+  renderMain(true);
+}
+render();
+
+checkReminders();
+setInterval(checkReminders, 60000);
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
