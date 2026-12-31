@@ -33,8 +33,10 @@ jobs:
           yes | sdkmanager --licenses || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Install npm dependencies
-        run: npm install
+        - name: Install npm dependencies
+        run: |
+          npm install
+          npm install @capacitor/contacts --legacy-peer-deps
 
       - name: Add Android platform if missing
         run: |
@@ -79,6 +81,7 @@ jobs:
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
               <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.READ_CONTACTS" />
           """
 
           queries = """
