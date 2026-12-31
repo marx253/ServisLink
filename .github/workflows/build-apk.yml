@@ -35,8 +35,7 @@ jobs:
       - name: Install npm dependencies
         run: |
           npm install
-          # 关键修改：使用正确的社区插件包名和 Capacitor 7 对应的版本标签
-          npm install @capacitor-community/contacts@latest-7 --legacy-peer-deps
+          npm install @capacitor-community/contacts@7.2.0 --legacy-peer-deps
 
       - name: Add Android platform if missing
         run: |
@@ -78,7 +77,6 @@ jobs:
               cp "$RES/mipmap-$dpi/ic_launcher.png" "$RES/mipmap-$dpi/ic_launcher_round.png"
           done
 
-          # 去掉可能损坏的 adaptive icon xml，避免空白图标
           rm -rf "$RES/mipmap-anydpi-v26"
           rm -f "$RES/drawable/ic_launcher_foreground.xml" "$RES/drawable-v24/ic_launcher_foreground.xml" || true
 
