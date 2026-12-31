@@ -459,7 +459,7 @@ button,input,select,textarea{font-family:inherit;}
 .sheet.show{transform:translateY(0);}
 .grabber{
   width:40px;height:4px;border-radius:99px;background:#C6D8EB;
-  margin:0 auto 14px;
+  margin:0 auto 14px;flex-shrink:0;
 }
 .sheet-top{
   display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
@@ -582,6 +582,103 @@ button,input,select,textarea{font-family:inherit;}
   box-shadow:0 8px 24px rgba(11,31,75,.28);
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* 电话簿选择弹窗：列表独立滚动 + 底部悬浮递交栏 */
+.sheet.contact-sheet{
+  display:flex;
+  flex-direction:column;
+  height:86dvh;
+  max-height:calc(100dvh - max(var(--sat), 42px) - 12px);
+  overflow:hidden;
+  padding-bottom:0;
+}
+.contact-sheet-head{
+  flex-shrink:0;
+}
+.contact-sheet-head .sheet-plate{
+  font-size:19px;
+  background:var(--cyan);
+  border-bottom:0;
+}
+.contact-toolbar{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:10px;
+}
+.contact-search{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);border:1.5px solid var(--line-strong);
+  border-radius:14px;padding:9px 12px;
+}
+.contact-search input{
+  border:0;outline:0;background:transparent;flex:1;min-width:0;
+  font-size:14px;font-weight:700;color:var(--ink);
+}
+.select-all-btn{
+  border:1.5px solid var(--line-strong);background:var(--card);
+  color:var(--cyan-2);border-radius:12px;padding:10px 12px;
+  font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;
+  flex-shrink:0;
+}
+.select-all-btn:active{transform:scale(.96);}
+.contact-list-scroll{
+  flex:1;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding-bottom:12px;
+  scrollbar-width:none;
+}
+.contact-list-scroll::-webkit-scrollbar{display:none;}
+.contact-item{
+  display:flex;align-items:center;gap:11px;
+  background:var(--card);border:1.5px solid var(--line);
+  border-radius:15px;padding:11px 12px;margin-bottom:8px;
+  cursor:pointer;
+}
+.contact-item.on{
+  border-color:var(--cyan);
+  background:rgba(0,168,255,.06);
+}
+.contact-check{
+  width:22px;height:22px;border-radius:7px;
+  border:2px solid var(--line-strong);background:var(--card);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:14px;font-weight:900;flex-shrink:0;
+}
+.contact-item.on .contact-check{
+  background:var(--cyan);border-color:var(--cyan);
+}
+.contact-info{flex:1;min-width:0;}
+.contact-name{
+  font-size:14px;font-weight:800;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.contact-phone{
+  font-size:12px;color:var(--muted);font-weight:700;margin-top:2px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.floating-submit-bar{
+  flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 18px calc(var(--sab) + 14px);
+  background:linear-gradient(to top, var(--bg) 78%, rgba(244,248,253,0));
+  border-top:1px solid var(--line);
+  margin:0 -18px;
+}
+.floating-count{
+  font-size:13px;font-weight:900;color:var(--ink);
+}
+.floating-submit-btn{
+  border:0;background:var(--blue-grad);color:#fff;
+  border-radius:999px;padding:11px 20px;
+  font-size:14px;font-weight:900;cursor:pointer;
+  box-shadow:0 6px 16px rgba(0,140,230,.28);
+  white-space:nowrap;
+}
+.floating-submit-btn:disabled{
+  opacity:.45;box-shadow:none;cursor:not-allowed;
+}
 </style>
 </head>
 <body>
@@ -666,6 +763,9 @@ function getLN(){
 function getBrowser(){
   return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser) || null;
 }
+function getContactsPlugin(){
+  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Contacts) || null;
+}
 
 /* 默认演示数据：车牌无空格 */
 function seedData(){
@@ -673,6 +773,7 @@ function seedData(){
     vehicles: [
       {
         plate: 'VBU8821',
+        ownerName: 'Ahmad',
         model: 'Perodua Myvi 1.5',
         vin: 'PM2BA3B00KX123456',
         mileage: 48200,
@@ -687,6 +788,7 @@ function seedData(){
       },
       {
         plate: 'WXY4410',
+        ownerName: 'Siti',
         model: 'Honda City 1.5',
         vin: 'JHMGX6650KX001122',
         mileage: 92100,
@@ -701,6 +803,7 @@ function seedData(){
       },
       {
         plate: 'JHT1234',
+        ownerName: 'Raj',
         model: 'Toyota Hilux 2.4',
         vin: 'MR0HZ8CD800123456',
         mileage: 158300,
@@ -727,6 +830,7 @@ function loadStore(){
       if(parsed && Array.isArray(parsed.vehicles)){
         parsed.vehicles.forEach(v => {
           if(v.plate) v.plate = normPlate(v.plate);
+          if(!v.ownerName) v.ownerName = '';
           (v.reminders || []).forEach(r => {
             if(r.done && !r.completedAt){
               r.completedAt = r.date ? (r.date + 'T09:00:00') : new Date().toISOString();
@@ -795,6 +899,8 @@ const T = {
     tire:'轮胎尺寸',
     batterySize:'电池规格',
     phone:'电话',
+    ownerName:'车主/联系人',
+    ownerNamePlaceholder:'例如 Ahmad / 陈先生',
     address:'住家地址（接送）',
     vin:'VIN',
     sendWA:'WhatsApp',
@@ -837,7 +943,7 @@ const T = {
     importDesc:'从备份 CSV 恢复车辆与提醒',
     importBtn:'导入',
     contactsLabel:'从手机通讯录导入',
-    contactsDesc:'选择联系人补全车主电话（需浏览器支持）',
+    contactsDesc:'多选联系人，支持全选与随时递交',
     contactsBtn:'选联系人',
     resetLabel:'恢复演示数据',
     resetDesc:'清空当前本地数据并重置示例',
@@ -889,8 +995,20 @@ const T = {
     exported:'CSV 已导出',
     imported:'CSV 已导入',
     importedCount:'条车辆记录',
-    contactsUnsupported:'当前浏览器不支持直接读取通讯录，可先用 CSV 导入',
+    contactsUnsupported:'当前环境不支持读取通讯录，请先安装最新 APK',
+    contactsPluginMissing:'未检测到通讯录插件，请重新构建并安装 APK',
+    contactsDenied:'没有通讯录权限，请在系统设置允许读取联系人',
     contactsPicked:'已填入联系人',
+    phonebookTitle:'选择电话簿联系人',
+    phonebookLoaded:'共读取到 {n} 位联系人',
+    phonebookSearch:'搜索姓名或电话',
+    selectAll:'全选',
+    deselectAll:'取消全选',
+    selectedCount:'已选 {n} 人',
+    submitImport:'递交导入',
+    phonebookEmpty:'没有找到带电话号码的联系人',
+    phonebookImported:'已递交：新增 {a}，更新 {u}',
+    contactNoPhone:'无电话',
     testScheduled:'已安排 5 秒后原生提醒',
     testScheduledNative:'已交给系统闹钟：5 秒后通知（可切后台或锁屏）',
     testTitle:'车厂铃测试提醒',
@@ -940,6 +1058,8 @@ const T = {
     tire:'Tyre size',
     batterySize:'Battery',
     phone:'Phone',
+    ownerName:'Owner / Contact',
+    ownerNamePlaceholder:'e.g. Ahmad / Mr Tan',
     address:'Home address (pickup)',
     vin:'VIN',
     sendWA:'WhatsApp',
@@ -982,7 +1102,7 @@ const T = {
     importDesc:'Restore vehicles and reminders from backup',
     importBtn:'Import',
     contactsLabel:'Import from phone contacts',
-    contactsDesc:'Pick a contact to fill owner phone (if supported)',
+    contactsDesc:'Multi-select contacts with select all & floating submit',
     contactsBtn:'Contacts',
     resetLabel:'Reset demo data',
     resetDesc:'Clear local data and reload sample records',
@@ -1034,8 +1154,20 @@ const T = {
     exported:'CSV exported',
     imported:'CSV imported',
     importedCount:'vehicle record(s)',
-    contactsUnsupported:'Contact picker not supported here; use CSV import instead',
+    contactsUnsupported:'Contact picker not supported here; install latest APK',
+    contactsPluginMissing:'Contacts plugin missing. Please rebuild and install APK.',
+    contactsDenied:'Contacts permission denied. Enable it in system settings.',
     contactsPicked:'Contact picked',
+    phonebookTitle:'Select phone contacts',
+    phonebookLoaded:'{n} contacts loaded',
+    phonebookSearch:'Search name or phone',
+    selectAll:'Select all',
+    deselectAll:'Deselect all',
+    selectedCount:'{n} selected',
+    submitImport:'Submit',
+    phonebookEmpty:'No contacts with phone number found',
+    phonebookImported:'Submitted: {a} new, {u} updated',
+    contactNoPhone:'No phone',
     testScheduled:'Test alert scheduled in 5 seconds',
     testScheduledNative:'Scheduled native alarm: notification in 5s (background/lock screen OK)',
     testTitle:'Workshop Bell test alert',
@@ -1145,7 +1277,7 @@ async function syncNativeNotifications(){
     }
 
     const now = Date.now();
-    const maxTime = now + 180 * 86400000; // 未来180天内，避免 Android AlarmManager 500个上限
+    const maxTime = now + 180 * 86400000;
     const events = [];
 
     store.vehicles.forEach(v => {
@@ -1345,6 +1477,7 @@ function downloadICS(plate, remId){
   const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
   const title = `${v.plate} · ${typeLabel(r)}`;
   const desc = [
+    v.ownerName || '',
     v.model || '',
     `${t('reminderTitle')}: ${typeLabel(r)}`,
     `${r.date} ${timeStr}`,
@@ -1465,7 +1598,8 @@ function homeHTML(){
   const list = store.vehicles.filter(v => {
     if(!q) return true;
     return normPlate(v.plate).includes(q) ||
-           String(v.model || '').toUpperCase().includes(qUpper);
+           String(v.model || '').toUpperCase().includes(qUpper) ||
+           String(v.ownerName || '').toUpperCase().includes(qUpper);
   });
 
   let hero = '';
@@ -1489,7 +1623,7 @@ function homeHTML(){
             <div class="hero-label"><span class="bell-dot"></span>${t('nextDue')}</div>
           </div>
           <div class="hero-plate">${esc(v.plate)}</div>
-          <div class="hero-sub">${esc(v.model || '')} · ${esc(sub)}</div>
+          <div class="hero-sub">${esc([v.ownerName, v.model, sub].filter(Boolean).join(' · '))}</div>
           <div class="hero-actions">
             <a class="hero-btn yellow" href="${wurl}" data-wa-url="${wurl}" target="_blank" rel="noopener">
               ${ICON.wa}<span>${t('sendWA')}</span>
@@ -1506,11 +1640,12 @@ function homeHTML(){
     const nextText = n
       ? `${typeLabel(n)} · ${n.d < 0 ? t('over') : n.d === 0 ? t('today') : n.d + ' ' + t('daysLater')}`
       : t('noReminders');
+    const titleParts = [v.model, v.ownerName].filter(Boolean).join(' · ') || '—';
     return `
       <div class="vcard" data-plate="${esc(v.plate)}">
         <div class="plate">${esc(v.plate)}</div>
         <div class="vmeta">
-          <div class="model">${esc(v.model || '—')}</div>
+          <div class="model">${esc(titleParts)}</div>
           <div class="sub">${Number(v.mileage || 0).toLocaleString()} km · ${esc(nextText)}</div>
         </div>
         <div class="pill ${st.cls}">${esc(st.label)}</div>
@@ -1720,7 +1855,7 @@ function taskCardHTML(item){
     <div class="task-card">
       <div class="rem-icon ${st.cls}">${typeEmoji(r.type)}</div>
       <div class="task-main" data-dash-vehicle="${esc(v.plate)}">
-        <div class="task-title">${esc(v.plate)} · ${esc(typeLabel(r))}</div>
+        <div class="task-title">${esc(v.plate)} · ${esc(typeLabel(r))}${v.ownerName ? ' · ' + esc(v.ownerName) : ''}</div>
         <div class="task-sub">${esc(r.date)} ${esc(r.time || '09:00')} · ${esc(st.label)} · ${esc(repeatText(r))}</div>
       </div>
       <div class="task-actions">
@@ -1742,7 +1877,7 @@ function completedCardHTML(item){
     <div class="task-card">
       <div class="rem-icon" style="background:var(--ok-soft);color:var(--ok);">✓</div>
       <div class="task-main" data-dash-vehicle="${esc(v.plate)}">
-        <div class="task-title">${esc(v.plate)} · ${esc(typeLabel(r))}</div>
+        <div class="task-title">${esc(v.plate)} · ${esc(typeLabel(r))}${v.ownerName ? ' · ' + esc(v.ownerName) : ''}</div>
         <div class="task-sub">${t('originalDate')}: ${esc(r.date || '—')} · ${t('completedOn')}: ${esc(completedAtText)}</div>
       </div>
     </div>
@@ -1784,7 +1919,7 @@ function remindersHTML(){
       <div class="rem">
         <div class="rem-icon ${st.cls}">${typeEmoji(r.type)}</div>
         <div class="rem-body" data-edit-rem="${esc(r.id)}" data-edit-plate="${esc(v.plate)}">
-          <div class="rem-type">${esc(v.plate)} · ${esc(typeLabel(r))}</div>
+          <div class="rem-type">${esc(v.plate)} · ${esc(typeLabel(r))}${v.ownerName ? ' · ' + esc(v.ownerName) : ''}</div>
           <div class="rem-date">
             ${esc(r.date)} ${esc(r.time || '09:00')} · ${esc(st.label)} · ${S.lang==='zh'?'提前':'lead'} ${esc(leadText)}${S.lang==='zh'?'天':'d'} · ${esc(repeatText(r))}
             <span class="edit-hint">✎</span>
@@ -1897,13 +2032,14 @@ function settingsHTML(){
 /* =========================================================
    Sheet
    ========================================================= */
-function openSheet(html){
+function openSheet(html, extraClass = ''){
+  sheetEl.className = 'sheet ' + extraClass;
   sheetEl.innerHTML = html;
-  sheetEl.classList.add('show');
+  requestAnimationFrame(() => sheetEl.classList.add('show'));
   overlayEl.classList.add('show');
 }
 function closeSheet(){
-  sheetEl.classList.remove('show');
+  sheetEl.classList.remove('show', 'contact-sheet');
   overlayEl.classList.remove('show');
   S.openPlate = null;
   sheetEl.innerHTML = '';
@@ -1948,12 +2084,13 @@ function openVehicle(plate){
     <div class="sheet-top">
       <div>
         <div class="sheet-plate">${esc(v.plate)}</div>
-        <div class="sheet-model">${esc(v.model || '—')}</div>
+        <div class="sheet-model">${esc([v.ownerName, v.model].filter(Boolean).join(' · ') || '—')}</div>
       </div>
       <button class="icon-btn" id="closeSheetBtn">×</button>
     </div>
 
     <div class="grid">
+      ${v.ownerName ? `<div class="cell full"><div class="k">${t('ownerName')}</div><div class="v">${esc(v.ownerName)}</div></div>` : ''}
       <div class="cell"><div class="k">${t('mileage')}</div><div class="v">${Number(v.mileage||0).toLocaleString()} km</div></div>
       <div class="cell"><div class="k">${t('tire')}</div><div class="v">${esc(v.tire || '—')}</div></div>
       <div class="cell"><div class="k">${t('batterySize')}</div><div class="v">${esc(v.battery || '—')}</div></div>
@@ -2019,6 +2156,11 @@ function openAddVehicleForm(prefillPhone = '', editPlate = null){
         <input class="input plate-input" id="fPlate" required placeholder="VBU8821"
                value="${esc(editing ? editing.plate : '')}">
         <div class="help">${t('plateHelp')}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">${t('ownerName')}</label>
+        <input class="input" id="fOwnerName" placeholder="${esc(t('ownerNamePlaceholder'))}"
+               value="${esc(editing ? (editing.ownerName || '') : '')}">
       </div>
       <div class="form-group">
         <label class="form-label">${t('modelLabel')}</label>
@@ -2101,6 +2243,7 @@ function openAddVehicleForm(prefillPhone = '', editPlate = null){
 
     const data = {
       plate,
+      ownerName: document.getElementById('fOwnerName').value.trim(),
       model: document.getElementById('fModel').value.trim(),
       vin: document.getElementById('fVin').value.trim(),
       mileage: Number(document.getElementById('fMileage').value) || 0,
@@ -2165,7 +2308,7 @@ function openReminderForm(plate, editRemId = null, fromList = false){
         <div class="sheet-plate" style="font-size:20px;background:var(--cyan);">
           ${editing ? esc(t('editReminder')) : esc(t('addReminder'))}
         </div>
-        <div class="sheet-model">${esc(v.plate)} · ${esc(v.model || '')}</div>
+        <div class="sheet-model">${esc(v.plate)} · ${esc([v.ownerName, v.model].filter(Boolean).join(' · ') || '')}</div>
       </div>
       <button class="icon-btn" id="closeSheetBtn">×</button>
     </div>
@@ -2421,19 +2564,19 @@ function scheduleWebCheckSoon(){
    CSV
    ========================================================= */
 function exportCSV(){
-  const head = ['plate','model','vin','mileage','tire','battery','phone','address',
+  const head = ['plate','owner_name','model','vin','mileage','tire','battery','phone','address',
                 'reminder_type','reminder_custom','reminder_date','reminder_time','lead_days','repeat','done'];
   const rows = [];
   store.vehicles.forEach(v => {
     if(!v.reminders || !v.reminders.length){
       rows.push([
-        v.plate, v.model||'', v.vin||'', v.mileage||0, v.tire||'', v.battery||'',
+        v.plate, v.ownerName||'', v.model||'', v.vin||'', v.mileage||0, v.tire||'', v.battery||'',
         v.phone||'', v.address||'', '', '', '', '', '', '', ''
       ]);
     }else{
       v.reminders.forEach(r => {
         rows.push([
-          v.plate, v.model||'', v.vin||'', v.mileage||0, v.tire||'', v.battery||'',
+          v.plate, v.ownerName||'', v.model||'', v.vin||'', v.mileage||0, v.tire||'', v.battery||'',
           v.phone||'', v.address||'', r.type||'', r.customLabel||'',
           r.date||'', r.time||'09:00', (r.leadDays||[]).join('/'), r.repeat||'none', r.done ? '1' : '0'
         ]);
@@ -2492,6 +2635,7 @@ function importCSV(file){
       const iPlate = idx('plate');
       if(iPlate === -1) throw new Error('no plate');
 
+      const iOwner = idx('owner_name');
       const iModel = idx('model');
       const iVin = idx('vin');
       const iMileage = idx('mileage');
@@ -2519,6 +2663,7 @@ function importCSV(file){
         if(!v){
           v = {
             plate,
+            ownerName: iOwner >= 0 ? String(cols[iOwner] || '').trim() : '',
             model: iModel >= 0 ? String(cols[iModel] || '').trim() : '',
             vin: iVin >= 0 ? String(cols[iVin] || '').trim() : '',
             mileage: iMileage >= 0 ? Number(cols[iMileage]) || 0 : 0,
@@ -2569,19 +2714,310 @@ function importCSV(file){
   reader.readAsText(file);
 }
 
-async function pickContact(){
-  if('contacts' in navigator && 'select' in navigator.contacts){
-    try{
-      const contacts = await navigator.contacts.select(['name','tel'], { multiple:false });
-      if(contacts && contacts.length){
-        const tel = (contacts[0].tel && contacts[0].tel[0]) || '';
-        openAddVehicleForm(tel);
-        showToast(t('contactsPicked'));
-      }
-    }catch(e){}
-  }else{
-    showToast(t('contactsUnsupported'));
+/* =========================================================
+   手机电话簿多选导入：全选/取消全选 + 悬浮递交栏
+   ========================================================= */
+const phonebookState = {
+  contacts: [],
+  selected: new Set(),
+  query: ''
+};
+
+function extractPlateFromName(name){
+  const s = String(name || '').toUpperCase();
+  const m = s.match(/\b([A-Z]{1,3}\s?\d{1,4}\s?[A-Z]{0,3})\b/);
+  if(!m) return '';
+  const candidate = normPlate(m[1]);
+  // 避免把纯数字/年份当车牌
+  if(!/[A-Z]/.test(candidate) || !/\d/.test(candidate)) return '';
+  return candidate;
+}
+
+function formatContactName(c){
+  if(!c) return '';
+  if(c.displayName) return String(c.displayName).trim();
+  if(c.name){
+    if(typeof c.name === 'string') return c.name.trim();
+    if(c.name.display) return String(c.name.display).trim();
+    const joined = [c.name.given, c.name.family].filter(Boolean).join(' ').trim();
+    if(joined) return joined;
   }
+  return '';
+}
+
+function formatContactPhone(c){
+  if(!c || !Array.isArray(c.phones) || !c.phones.length) return '';
+  for(const p of c.phones){
+    const num = p && (p.number || p.value);
+    const norm = normalizePhone(num);
+    if(norm) return norm;
+  }
+  return '';
+}
+
+async function loadPhoneContacts(){
+  if(isNative()){
+    const Contacts = getContactsPlugin();
+    if(!Contacts){
+      showToast(t('contactsPluginMissing'));
+      return null;
+    }
+    try{
+      const perm = await Contacts.requestPermissions();
+      if(!perm || perm.contacts !== 'granted'){
+        showToast(t('contactsDenied'));
+        return null;
+      }
+      const res = await Contacts.getContacts({
+        projection: { name: true, phones: true }
+      });
+      const list = Array.isArray(res)
+        ? res
+        : (res && Array.isArray(res.contacts) ? res.contacts : []);
+      return list;
+    }catch(e){
+      console.warn('loadPhoneContacts error', e);
+      showToast(t('contactsDenied'));
+      return null;
+    }
+  }
+
+  if('contacts' in navigator && navigator.contacts && 'select' in navigator.contacts){
+    try{
+      const picked = await navigator.contacts.select(['name','tel'], { multiple: true });
+      if(!picked || !picked.length) return [];
+      return picked.map(x => ({
+        displayName: (x.name && x.name[0]) || '',
+        phones: (x.tel || []).map(tel => ({ number: tel }))
+      }));
+    }catch(e){
+      return [];
+    }
+  }
+
+  showToast(t('contactsUnsupported'));
+  return null;
+}
+
+async function openPhonebookPicker(){
+  const rawList = await loadPhoneContacts();
+  if(!rawList) return;
+
+  const dedup = new Map();
+  rawList.forEach(c => {
+    const phone = formatContactPhone(c);
+    if(!phone) return;
+    const name = formatContactName(c) || phone;
+    const key = phone + '|' + name;
+    if(!dedup.has(key)){
+      dedup.set(key, {
+        name,
+        phone
+      });
+    }
+  });
+
+  phonebookState.contacts = Array.from(dedup.values())
+    .sort((a,b) => a.name.localeCompare(b.name));
+  phonebookState.selected = new Set();
+  phonebookState.query = '';
+
+  if(!phonebookState.contacts.length){
+    showToast(t('phonebookEmpty'));
+    return;
+  }
+
+  renderPhonebookSheet();
+  showToast(t('phonebookLoaded').replace('{n}', phonebookState.contacts.length));
+}
+
+function filteredPhoneContacts(){
+  const q = phonebookState.query.trim().toLowerCase();
+  if(!q) return phonebookState.contacts;
+  return phonebookState.contacts.filter(c =>
+    c.name.toLowerCase().includes(q) ||
+    c.phone.includes(q)
+  );
+}
+
+function syncPhonebookFloating(){
+  const n = phonebookState.selected.size;
+  const countEl = document.getElementById('contactSelectedCount');
+  const submitBtn = document.getElementById('submitContactsBtn');
+  const selectAllBtn = document.getElementById('selectAllContactsBtn');
+  if(countEl){
+    countEl.textContent = t('selectedCount').replace('{n}', n);
+  }
+  if(submitBtn){
+    submitBtn.disabled = n === 0;
+    submitBtn.textContent = t('submitImport') + ' (' + n + ')';
+  }
+  if(selectAllBtn){
+    const visible = filteredPhoneContacts();
+    const allSelected = visible.length > 0 &&
+      visible.every(c => phonebookState.selected.has(c.phone + '|' + c.name));
+    selectAllBtn.textContent = allSelected ? t('deselectAll') : t('selectAll');
+  }
+}
+
+function renderPhonebookListOnly(){
+  const listEl = document.getElementById('contactListScroll');
+  if(!listEl) return;
+  const visible = filteredPhoneContacts();
+  if(!visible.length){
+    listEl.innerHTML = `<div class="empty">${t('phonebookEmpty')}</div>`;
+  }else{
+    listEl.innerHTML = visible.map((c, idx) => {
+      const key = c.phone + '|' + c.name;
+      const on = phonebookState.selected.has(key);
+      return `
+        <div class="contact-item ${on ? 'on' : ''}" data-contact-key="${esc(key)}">
+          <div class="contact-check">${on ? '✓' : ''}</div>
+          <div class="contact-info">
+            <div class="contact-name">${esc(c.name)}</div>
+            <div class="contact-phone">${esc(c.phone)}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  listEl.querySelectorAll('.contact-item').forEach(el => {
+    el.onclick = () => {
+      const key = el.dataset.contactKey;
+      if(phonebookState.selected.has(key)){
+        phonebookState.selected.delete(key);
+      }else{
+        phonebookState.selected.add(key);
+      }
+      el.classList.toggle('on');
+      el.querySelector('.contact-check').textContent =
+        phonebookState.selected.has(key) ? '✓' : '';
+      syncPhonebookFloating();
+    };
+  });
+
+  syncPhonebookFloating();
+}
+
+function renderPhonebookSheet(){
+  openSheet(`
+    <div class="grabber"></div>
+    <div class="sheet-top contact-sheet-head">
+      <div>
+        <div class="sheet-plate">${esc(t('phonebookTitle'))}</div>
+        <div class="sheet-model">${esc(t('phonebookLoaded').replace('{n}', phonebookState.contacts.length))}</div>
+      </div>
+      <button class="icon-btn" id="closeSheetBtn">×</button>
+    </div>
+
+    <div class="contact-toolbar">
+      <div class="contact-search">
+        ${ICON.search}
+        <input id="contactSearchInput" type="search" placeholder="${esc(t('phonebookSearch'))}">
+      </div>
+      <button class="select-all-btn" id="selectAllContactsBtn">${t('selectAll')}</button>
+    </div>
+
+    <div class="contact-list-scroll" id="contactListScroll"></div>
+
+    <div class="floating-submit-bar">
+      <div class="floating-count" id="contactSelectedCount">${t('selectedCount').replace('{n}', 0)}</div>
+      <button class="floating-submit-btn" id="submitContactsBtn" disabled>${t('submitImport')} (0)</button>
+    </div>
+  `, 'contact-sheet');
+
+  document.getElementById('closeSheetBtn').onclick = closeSheet;
+
+  const searchInput = document.getElementById('contactSearchInput');
+  searchInput.oninput = e => {
+    phonebookState.query = e.target.value;
+    renderPhonebookListOnly();
+  };
+
+  document.getElementById('selectAllContactsBtn').onclick = () => {
+    const visible = filteredPhoneContacts();
+    if(!visible.length) return;
+    const keys = visible.map(c => c.phone + '|' + c.name);
+    const allSelected = keys.every(k => phonebookState.selected.has(k));
+    if(allSelected){
+      keys.forEach(k => phonebookState.selected.delete(k));
+    }else{
+      keys.forEach(k => phonebookState.selected.add(k));
+    }
+    renderPhonebookListOnly();
+  };
+
+  document.getElementById('submitContactsBtn').onclick = submitPhonebookSelection;
+
+  renderPhonebookListOnly();
+  syncPhonebookFloating();
+}
+
+function submitPhonebookSelection(){
+  if(!phonebookState.selected.size) return;
+
+  const existingByPhone = new Map();
+  store.vehicles.forEach(v => {
+    const p = normalizePhone(v.phone);
+    if(p) existingByPhone.set(p, v);
+  });
+
+  let added = 0;
+  let updated = 0;
+
+  phonebookState.contacts.forEach(c => {
+    const key = c.phone + '|' + c.name;
+    if(!phonebookState.selected.has(key)) return;
+
+    const phone = c.phone;
+    const name = c.name;
+
+    const existing = existingByPhone.get(phone);
+    if(existing){
+      if(!existing.ownerName && name){
+        existing.ownerName = name;
+      }
+      updated++;
+      return;
+    }
+
+    let plate = extractPlateFromName(name);
+    if(!plate || store.vehicles.some(v => normPlate(v.plate) === plate)){
+      const tail = phone.slice(-4) || String(Date.now()).slice(-4);
+      plate = 'NEW' + tail;
+      let seq = 1;
+      while(store.vehicles.some(v => normPlate(v.plate) === plate)){
+        plate = 'NEW' + tail + seq;
+        seq++;
+      }
+    }
+
+    const newVehicle = {
+      plate,
+      ownerName: name,
+      model: '',
+      vin: '',
+      mileage: 0,
+      tire: '',
+      battery: '',
+      phone,
+      address: '',
+      reminders: []
+    };
+    store.vehicles.unshift(newVehicle);
+    existingByPhone.set(phone, newVehicle);
+    added++;
+  });
+
+  saveStore();
+  syncNativeNotifications();
+  scheduleWebCheckSoon();
+  closeSheet();
+  S.tab = 'home';
+  S.query = '';
+  render();
+  showToast(t('phonebookImported').replace('{a}', added).replace('{u}', updated));
 }
 
 /* =========================================================
@@ -2781,7 +3217,7 @@ function bindMainEvents(){
   }
 
   const contactsBtn = document.getElementById('contactsBtn');
-  if(contactsBtn) contactsBtn.onclick = pickContact;
+  if(contactsBtn) contactsBtn.onclick = openPhonebookPicker;
 
   const resetBtn = document.getElementById('resetBtn');
   if(resetBtn){
