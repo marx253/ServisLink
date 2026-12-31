@@ -44,6 +44,11 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Install ImageMagick
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+
       - name: Generate Android launcher icons from www/icon-512.png
         run: |
           ICON="www/icon-512.png"
