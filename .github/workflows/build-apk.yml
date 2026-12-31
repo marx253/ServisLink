@@ -17,10 +17,9 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
-          
 
       - name: Setup Java 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -33,7 +32,7 @@ jobs:
           yes | sdkmanager --licenses || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-        - name: Install npm dependencies
+      - name: Install npm dependencies
         run: |
           npm install
           npm install @capacitor/contacts --legacy-peer-deps
@@ -44,7 +43,7 @@ jobs:
             npx cap add android
           fi
           npx cap sync android
-          
+
       - name: Generate Android launcher icons from www/icon-512.png
         run: |
           ICON="www/icon-512.png"
@@ -64,7 +63,7 @@ jobs:
           # 去掉可能损坏的 adaptive icon xml，避免空白图标
           rm -rf "$RES/mipmap-anydpi-v26"
           rm -f "$RES/drawable/ic_launcher_foreground.xml" "$RES/drawable-v24/ic_launcher_foreground.xml" || true
-          
+
       - name: Patch AndroidManifest permissions and WhatsApp queries
         run: |
           python3 - <<'PY'
