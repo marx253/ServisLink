@@ -35,7 +35,8 @@ jobs:
       - name: Install npm dependencies
         run: |
           npm install
-          npm install @capacitor/contacts@latest-7 --legacy-peer-deps
+          # 关键修改：使用正确的社区插件包名和 Capacitor 7 对应的版本标签
+          npm install @capacitor-community/contacts@latest-7 --legacy-peer-deps
 
       - name: Add Android platform if missing
         run: |
