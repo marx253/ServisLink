@@ -1,0 +1,8 @@
+{
+  "appId": "com.servislink.workshopbell",
+  "appName": "ServisLink",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
