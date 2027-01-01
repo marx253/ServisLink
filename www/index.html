@@ -2764,10 +2764,21 @@ async function loadPhoneContacts(){
     }
     try{
       const perm = await Contacts.requestPermissions();
-      if(!perm || perm.contacts !== 'granted'){
-        showToast(t('contactsDenied'));
-        return null;
-      }
+      console.log('contacts permission result:', JSON.stringify(perm));
+
+const ok =
+  perm &&
+  (
+    perm.contacts === 'granted' ||
+    perm.contacts === 'limited' ||
+    perm.granted === true ||
+    perm.read === 'granted'
+  );
+
+if (!ok) {
+  showToast(t('contactsDenied'));
+  return null;
+}
       const res = await Contacts.getContacts({
         projection: { name: true, phones: true }
       });
